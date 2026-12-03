@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>(function(){var shown=0;function show(m){if(shown>2)return;shown++;var d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#ff3fa4;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;direction:ltr;text-align:left;white-space:pre-wrap';d.textContent='Arcadee error: '+m+'  ['+navigator.userAgent.replace(/^.*?\((.*?)\).*$/,'$1')+']';(document.body||document.documentElement).appendChild(d)}window.addEventListener('error',function(e){show((e.message||'error')+' @'+(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno)});window.addEventListener('unhandledrejection',function(e){show('promise: '+(e.reason&&e.reason.message||e.reason))})})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>آركيدي · Arcadee</title>
@@ -288,378 +289,1116 @@ footer .wrap{display:flex;gap:18px;align-items:center;justify-content:space-betw
   <iframe id="frame" title="Game" allow="autoplay; fullscreen" allowfullscreen></iframe>
 </div>
 
-<script>
-{
-const STR={
- ar:{nGames:"الألعاب",nNew:"الجديد",nHow:"كيف تلعب",playNow:"العب الآن",pill:n=>(n===1?"لعبة واحدة متاحة":n===2?"لعبتين متاحة":n+" ألعاب متاحة")+" الآن · والمزيد في الطريق",
-  tapHint:"اضغط على الأعداء!",
-  h1:"الكلاسيكيات اللي تحبها… <span>بنكهة سعودية</span>",
-  lead:"آركيدي صالة ألعاب على الإنترنت: ألعاب ريترو مستوحاة من أساطير الثمانينات والتسعينات، بشخصيات وأماكن من عندنا. بدون تحميل وبدون تسجيل، افتح والعب.",
-  pickGame:"اختر لعبتك",tryNew:"جرّب الجديد: ",f1:"مجاناً",f1s:"كل الألعاب",f2:"بدون تحميل",f2s:"تشتغل في المتصفح",f3:"جوال وكمبيوتر",f3s:"لمس أو كيبورد",
-  playX:"العب ",libT:"مكتبة الألعاب",all:"الكل",platformer:"منصات",maze:"متاهة",speed:"سرعة",action:"أكشن",
-  live:"العب",soon:"قريباً",isNew:"جديد",soonB:"قريباً",empty:"ولا لعبة هنا للحين، ترقبوا!",fav:"المفضلة",favT:"مفضلتي",nFav:"المفضلة",favEmpty:"ما عندك ألعاب مفضلة للحين. اضغط القلب فوق أي لعبة عشان تضيفها هنا.",favAdd:"أضف للمفضلة",favDel:"شيل من المفضلة",
-  yourBest:"أفضل نتيجة لك:",howT:"ثلاث خطوات وتبدأ",s1:"اختر لعبتك",s1p:"كل لعبة مستوحاة من كلاسيكية أسطورية، بس الأبطال من عندنا.",s2:"العب فوراً",s2p:"على الجوال أو الكمبيوتر، ما تحتاج تحمّل شي ولا تسجّل.",s3:"اكسر الرقم",s3p:"نتيجتك تنحفظ، ارجع وحاول تتفوق على نفسك.",
-  foot:"ألعاب مستوحاة من الكلاسيكيات، بشخصيات أصلية من السعودية."},
- en:{nGames:"Games",nNew:"New",nHow:"How to play",playNow:"Play now",pill:n=>n+(n===1?" game":" games")+" live · more on the way",
-  tapHint:"Tap the bad guys!",
-  h1:"The classics you love, <span>Saudi style</span>",
-  lead:"Arcadee is an online arcade of retro games inspired by the legends of the 80s and 90s, starring characters and places from home. No download, no sign-up. Open and play.",
-  pickGame:"Pick a game",tryNew:"Try the newest: ",f1:"Free",f1s:"Every game",f2:"No download",f2s:"Runs in your browser",f3:"Phone & PC",f3s:"Touch or keyboard",
-  playX:"Play ",libT:"Game library",all:"All",platformer:"Platformer",maze:"Maze",speed:"Speed",action:"Action",
-  live:"Play",soon:"Soon",isNew:"New",soonB:"Coming soon",empty:"Nothing here yet. Stay tuned!",fav:"Favorites",favT:"My favorites",nFav:"Favorites",favEmpty:"No favorites yet. Tap the heart on any game to add it here.",favAdd:"Add to favorites",favDel:"Remove from favorites",
-  yourBest:"Your best score:",howT:"Three steps to play",s1:"Pick a game",s1p:"Each one is inspired by a legendary classic, with heroes from home.",s2:"Play instantly",s2p:"On your phone or PC. Nothing to download, no account needed.",s3:"Beat your best",s3p:"Your score is saved. Come back and top it.",
-  foot:"Games inspired by the classics, with original Saudi characters."}};
-
-/* Add new games here. status: "live" needs src; "soon" shows as a locked card. */
-const GAMES=[
- {id:"super-majed",status:"live",genre:"platformer",src:"games/super-majed/index.html",img:"/img/super-majed.jpg",best:"sm_best",
-  ar:{n:"سوبر ماجد",d:"مغامرة منصات في ١١ مدينة سعودية من جدة إلى العلا. اجمع التمر واشرب القهوة وصل البيت."},
-  en:{n:"Super Majed",d:"A platform adventure through 11 Saudi cities, from Jeddah to AlUla. Grab dates, sip gahwa, get home."},en_n:"SUPER MAJED",
-  full:{ar:"سوبر ماجد: من جدة إلى العلا",en:"Super Majed: From Jeddah to AlUla"},
-  feat:{ar:["١١ مرحلة في ١١ مدينة من جدة لينبع والمدينة والطائف وأبها والرياض والدرعية والشرقية والجبيل والربع الخالي، والختام في العلا","اشرب القهوة من الدلّة وتحوّل لسوبر ماجد بالبشت","اجمع التمر ونط على العقارب والضبّان","موسيقى ريترو على مقام الحجاز"],en:["11 stages across 11 places: Jeddah, Yanbu, Madinah, Taif, Abha, Riyadh, Diriyah, the Eastern Province, Jubail, the Empty Quarter and an AlUla finale","Drink gahwa from the dallah to become Super Majed in a bisht","Collect dates and stomp scorpions and desert lizards","Retro chiptune in maqam Hijaz"]}},
- {id:"tamr-man",status:"live",genre:"maze",src:"games/tamr-man/index.html",img:"/img/balla.jpg",best:"tm_best",
-  ar:{n:"بلّاع",d:"بلّاع تمرة رطبة جوعانة تاكل حبات الهيل في متاهات ١١ مدينة وتهرب من العقرب والثعبان والبعوضة والضب. اشرب القهوة وانقلب عليهم!"},
-  en:{n:"Balla'",d:"Balla', a hungry rutab date, munches cardamom through mazes in 11 cities, dodging a scorpion, a snake, a mosquito and a dhab lizard. Sip gahwa and turn the tables!"},en_n:"BALLA'",
-  full:{ar:"بلّاع: مطاردة في المملكة",en:"Balla': Chase Across the Kingdom"},
-  feat:{ar:["١١ مرحلة في ١١ مدينة: من طين الدرعية ونخيل المدينة ورواشين جدة لين أنابيب الجبيل وسراب الربع الخالي","كُل حبات الهيل واهرب من العقرب والثعبان والبعوضة والضب","فنجال القهوة يقلب الطاولة: كُلهم وخذ نقاط مضاعفة","كليجا تطلع مرتين بكل مرحلة، وكل مرحلة أسرع"],en:["11 stages in 11 places: from Diriyah mud walls, Madinah palms and Jeddah roshans to Jubail pipelines and an Empty Quarter mirage","Eat the cardamom and dodge the scorpion, snake, mosquito and dhab","A finjan of gahwa turns the tables: eat them for double points","Kleija bonus twice a level, and every level gets faster"]}},
- {id:"midfaji",status:"live",genre:"action",src:"games/midfaji/index.html",img:"/img/king-alnadheem.jpg",best:"at_best",
-  ar:{n:"مدفعجي",d:"فرقعة في البلد: حط الطراطيع وكسّر جدران الطوب والبُسط، اجمع الهدايا وخلّص على الحشرات قبل لا توصل الباب الحجازي."},
-  en:{n:"Midfa'ji",d:"A blast through Al-Balad: drop firecrackers, smash brick walls and carpet bales, grab the goodies and clear the pests before you reach the carved door."},en_n:"MIDFA'JI",
-  full:{ar:"مدفعجي: فرقعة في البلد",en:"Midfa'ji: Blast through Al-Balad"},
-  feat:{ar:["١١ مرحلة في ١١ مدينة وكل وحدة أصعب: من ضباب أبها وشاطئ ينبع ونخيل المدينة وورد الطائف، لين الختام بالدرعية ليلة العيد","جدران طوب وبُسط سدو وزروع نخل تنكسر وتخبي هدايا: طراطيع، مدى، وسرعة","العقرب والضب والثعبان والبعوضة (البعوضة تطير فوق الجدران!)","خلّص على الكل وبعدها الباب الحجازي ينفتح، وكل مرحلة أصعب"],en:["11 stages in 11 places, each a step harder: from foggy Abha, Yanbu beach, Madinah palms and Taif roses to a Diriyah Eid-night finale","Brick walls, Sadu carpet bales and palm planters break open to hide goodies: firecrackers, range and speed","Scorpions, dhabs, snakes and mosquitoes (mosquitoes fly over walls!)","Clear them all to open the carved Hijazi door, and every level gets tougher"]}},
-  {id:"gird-altaif",status:"live",genre:"platformer",src:"games/gird-altaif/index.html",img:"/img/gird-altaif.jpg",best:"ba_best",
-  ar:{n:"قرد الطائف",d:"القرد سرق سلة ورد الطائف وطلع فوق! اطلع السلالم ونط فوق الحبحب اللي يدحرجه عليك."},
-  en:{n:"Gird Al-Taif",d:"A cheeky Taif monkey stole Majed's basket of roses and climbed to the top! Climb the ladders and jump the watermelons he rolls at you."},en_n:"GIRD AL-TAIF",
-  full:{ar:"قرد الطائف: مغامرة جبال الهدا",en:"Gird Al-Taif: An Al-Hada Climb"},
-  feat:{ar:["جبال الهدا بالطائف: الطريق المتعرج والتلفريك وحقول الورد","اطلع السلالم بين الجسور الوردية ونط فوق الحبحب المتدحرج","خذ المشعاب وكسّر الحبحب لمدة قصيرة","رجّع سلة الورد من القرد، وكل مرحلة يرمي أسرع"],en:["Taif's Al-Hada mountains: the winding road, the cable car and rose fields","Climb ladders between rose-pink beams and jump the rolling watermelons","Grab the mish'ab cane to smash watermelons for a few seconds","Win back the rose basket, and the monkey throws faster every level"]}},
- {id:"karak-man",status:"live",genre:"speed",src:"games/karak-man/index.html",img:"/img/midfaji.jpg",best:"km_best",
-  ar:{n:"كرك مان",d:"بطل الرياض الخارق وطاقته من الكرك! اركض في الشارع، غيّر المسار، نط وانزلق، واجمع أكواب الكرك."},
-  en:{n:"Karak Man",d:"Riyadh's karak-powered superhero! Race up the street, switch lanes, jump and slide, and grab every cup of karak."},en_n:"KARAK MAN",
-  full:{ar:"كرك مان: بطل الرياض الخارق",en:"Karak Man: Riyadh's Karak-Powered Hero"},
-  feat:{ar:["جري بلا نهاية في شارع بالرياض وأبراجها في الأفق","بطل بشماغ وثوب وعباءة لون الكرك","غيّر المسار ونط فوق المطبات وانزلق تحت لوحات التحويلة، وانتبه للسيارات والقطاوة والجمل","ترمس الكرك الذهبي يخليك ما تنصاد، والسرعة تزيد كل ما ركضت"],en:["An endless run up a Riyadh street with the skyline ahead","A hero in a shemagh, thobe and karak-coloured cape","Switch lanes, jump bumps, slide under detour signs, and dodge cars, cats and camels","The golden karak thermos makes you unstoppable, and the pace keeps rising"]}},
- {id:"sayahid-rider",status:"live",genre:"action",src:"games/sayahid-rider/index.html",img:"/img/karak-man.jpg",best:"hj_best",
-  ar:{n:"فارس الصياهد",d:"عروض مهرجان الإبل: اركب ذلولك، نط من خلال الحلقات، تفادى المشبات، ووصّل لخط النهاية قدام الجماهير."},
-  en:{n:"Sayahid Rider",d:"Camel festival stunts: ride your camel through the hoops, clear the fire bowls and reach the finish line in front of the crowd."},en_n:"SAYAHID RIDER",
-  full:{ar:"فارس الصياهد: عروض مهرجان الإبل",en:"Sayahid Rider: Camel Festival Stunts"},
-  feat:{ar:["مهرجان إبل فيه بيوت شعر ومدرجات جماهير تشجّع","ذلول مزيّنة بالشداد والشراريب، وهجّان بشماغ وثوب","نط من خلال الحلقات، والحلقات الصغيرة فيها صرّة فلوس","١٠٠ متر لكل شوط مع نقاط تفتيش، وكل شوط أسرع"],en:["A camel festival with goat-hair tents and a cheering grandstand","A decorated camel with a tasselled saddle, ridden by a hajjan in shemagh and thobe","Jump through hoops, and the small ones carry money pouches","100 m per lap with checkpoints, and every lap gets faster"]}},
- {id:"jarbou",status:"live",genre:"speed",src:"games/jarbou/index.html",img:"/img/jarbou.jpg",best:"jb_best",
-  ar:{n:"جربوع",d:"أسرع جربوع في الصحراء! اركض فوق الكثبان والمنحدرات عند حافة العالم، اجمع البذور الذهبية ووصل لجحرك."},
-  en:{n:"Jarbou'",d:"The fastest jerboa in the desert! Race over dunes and ramps at the Edge of the World, grab golden seeds and reach your burrow."},en_n:"JARBOU'",
-  full:{ar:"جربوع: سرعة حافة العالم",en:"Jarbou': Speed at the Edge of the World"},
-  feat:{ar:["جري بزخم حقيقي فوق كثبان ومنحدرات طويق: النزلة تسرّعك والطلعة تبطّئك","حلقات دائرية كاملة: تدور فيها لو سرعتك كافية، وتطيح لو بطيء","البذور مرصوصة على مسار الجري والنط الطبيعي: لو انضربت تتبعثر، وكل ١٠٠ بذرة روح زيادة","تكوّر وانت تركض، أو اشحن انطلاقة دوّارة وانت واقف، واكتسح العقارب والخنافس والثعابين"],en:["Momentum running over Tuwaiq dunes and ramps: downhill speeds you up, uphill slows you down","Full 360° loops: make it round with enough speed, or fall off if you are too slow","Seeds are laid along the natural running and jumping lines: a hit scatters them, and every 100 is an extra life","Roll while running or charge a spin launch from standing to plough through scorpions, beetles and snakes"]}},
- {id:"king-alnadheem",status:"live",genre:"speed",src:"games/king-alnadheem/index.html",img:"/img/sayahid-rider.jpg",best:"sr_best",
-  ar:{n:"كنج النظيم",d:"سافر بالجيب من الرياض لجدة: تفادى السيارات والوانيتات والوايتات والجمال، وعبّي بنزين من الوانيت الأخضر."},
-  en:{n:"King Al-Nadheem",d:"Drive the family SUV from Riyadh to Jeddah: dodge sedans, pickups, water tankers and camels, and refuel from the green fuel pickup."},en_n:"KING AL-NADHEEM",
-  full:{ar:"كنج النظيم: من الرياض إلى جدة",en:"King Al-Nadheem: Riyadh to Jeddah"},
-  feat:{ar:["٤ مراحل: طريق الرياض، الطريق الصحراوي، عقبة الطائف، كورنيش جدة","سيارات عادية، وانيتات تقطع عليك، وايتات بطيئة، متسابقين، وجمال تقطع الطريق","البنزين ينقص: صدّم وانيت البنزين الأخضر وعبّي، والمكافأة تتضاعف","سرعتين (عادي وتيربو) وفرامل، وانتبه للمطبات ولا تطلع من الطريق"],en:["4 stages: Riyadh Road, Desert Highway, Taif Descent, Jeddah Corniche","Sedans, pickups that cut you off, slow water tankers, racers and camels crossing","Fuel runs down: bump the green fuel pickup to refill, with doubling bonuses","Two gears (normal and turbo) plus brakes, so watch the speed bumps and stay on the road"]}},
- {id:"scrap-war",status:"live",genre:"action",src:"games/scrap-war/index.html",img:"/img/scrap-war.jpg",best:"sw_best",
-  ar:{n:"حرب الخردة",d:"جيش روبوتات الخردة احتل القرية النجدية وربط الشيّاب. ارمِ وانط وارمِ القنابل، واركب الوانيت المدرع."},
-  en:{n:"Scrap War",d:"An army of junk robots has seized a Najdi village and tied up the elders. Shoot, jump, throw grenades and ride the armored pickup."},en_n:"SCRAP WAR",
-  full:{ar:"حرب الخردة: فزعة للقرية",en:"Scrap War: Save the Village"},
-  feat:{ar:["تصويب بثمان اتجاهات، وخنجر عن قرب، وقنابل يدوية","فك الشيّاب يعطونك رشاش ثقيل وبندقية رش وقنابل وتمر","اركب الوانيت المدرع بمدفعه في نص المعركة","روبوتات خردة ودرونات ومدافع على السطوح، ودبابة خردة عملاقة بالنهاية"],
-   en:["8-way aiming, close-range knife and hand grenades","Free the elders for a heavy machine gun, spread gun, grenades and dates","Jump into the armored pickup and its cannon mid-battle","Junk robots, drones, rooftop turrets and a giant scrap tank boss"]}},
- {id:"saqr-x",status:"soon",genre:"action",sprite:"falcon",bg:"linear-gradient(#6b2bd9,#20d8f5)",
-  ar:{n:"صقر-X",d:"صقر آلي في مدينة المستقبل، يهزم الزعماء وياخذ قواهم."},
-  en:{n:"Saqr-X",d:"A robot falcon in a city of the future beats bosses and takes their powers."},en_n:"SAQR-X"}];
-
-/* pixel sprites (shared by cards + action stage) */
-const SPR={
- logo:{map:["............","....kkkk....","...kkkkkk...","...kwkkkk...","...kkkkkk...","....kkkk....",".....kk.....",".....kk.....",".kkkkkkkkkk.",".kRkkYkkGkk.",".kkkkkkkkkk.","............"],pal:{k:"#2a0f4f",w:"#fff",R:"#ff3fa4",Y:"#ffd400",G:"#3dff7a"},bg:"#ffd400"},
- jerboa:{map:["........ee..",".......eee..","......jjjj..","......jjdjj.",".....jjjjjj.","....jjjjjj..","...jjjjjj...","..jjjjjjj...",".j...jj.....","j....j.j....","j...jj.jj...",".jj........."],pal:{j:"#f3d7a0",e:"#e0a070",d:"#1a1010"}},
- falcon:{map:["....ffff....","...ffffff...","...ffrrff...","..ffffffgg..","ff.ffffff.ff","fff.ffff.fff","ffff.ff.ffff",".fff.ff.fff.","....ffff....","....f..f....","...gg..gg...","............"],pal:{f:"#cfe6ff",r:"#ff3fa4",g:"#ffd400"}},
- scorp:{map:["..yy......",".y..y.....",".r..y.....","....y...yy","...yyyyy.y","..yyyyyyyy","..ydydyyk.","..yyyyyyy.",".y.y.y.y..","y.y.y.y..."],pal:{y:"#f2c230",d:"#b8861a",r:"#e8333a",k:"#111"}},
- snake:{map:["......ggg.",".....gkggr",".....gg...","......gg..","..gggggg..",".gg.......",".glglglgg.","........gg",".gggggggg.","gg........"],pal:{g:"#3fbf7f",l:"#a8f0c8",k:"#111",r:"#ff4a5a"}},
- mosq:{map:["..aa.aa...","..aaaaa...","...aaa....","bwbwbwbbp.","bwbwbbbb.p","..k.k.k...",".k..k..k..","k...k...k.","..........",".........."],pal:{a:"#bfe8ff",b:"#c8ccd8",w:"#ffffff",k:"#9aa2bb",p:"#ff8a8a"}},
- dhab:{map:["..........","..o....o..","..oo..oo..","...oooooo.","ododooooko","...ooooooo","..oo..oo..","..o....o..","..........",".........."],pal:{o:"#e8743a",d:"#a8481a",k:"#111"}}};
-function svgSprite(name){const s=SPR[name],h=s.map.length,w=s.map[0].length;let r=s.bg?`<rect width="${w}" height="${h}" rx="2.4" fill="${s.bg}"/>`:"";
-  s.map.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!==".")r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${s.pal[c]}"/>`}));
-  return{vb:`0 0 ${w} ${h}`,inner:r}}
-const LOGO={vb:"6 10 288 300",inner:'<g transform="translate(0 0) scale(1)" stroke="#2A0F4F" stroke-width="10" stroke-linejoin="round"> <path d="M58 18 H242 L260 44 V82 H286 V274 H264 L248 302 H52 L36 274 H14 V82 H40 V44 Z" fill="#FFD400"/> <path d="M56 88 H244 V224 H56 Z" fill="#2A0F4F" stroke="none"/> <path d="M70 188 A80 80 0 0 1 230 188 Z" fill="#FF3FA4" stroke="none"/> <path d="M70 162 H230 M80 180 H220" stroke="#FFD400" stroke-width="9" fill="none"/> <path d="M56 199 H244" stroke="#20D8F5" stroke-width="8" fill="none"/> <path d="M85 122 L85 150 M110 122 L110 150 M135 122 L135 150 M160 122 L160 150 M185 122 L185 150 M210 122 L210 150" stroke="#20D8F5" stroke-width="5"/> <path d="M56 236 H244 L260 274 H40 Z" fill="#2A0F4F" stroke="none"/> <circle cx="102" cy="253" r="12" fill="#FF3FA4" stroke="#FF3FA4" stroke-width="4"/> <circle cx="158" cy="253" r="12" fill="#FFD400" stroke="#FFD400" stroke-width="4"/> <circle cx="214" cy="253" r="12" fill="#3DFF7A" stroke="#3DFF7A" stroke-width="4"/> <path d="M28 64 H14 M286 64 H272" stroke="#20D8F5" stroke-width="8"/> </g>'};
-document.querySelectorAll("svg.logo").forEach(el=>{el.setAttribute("viewBox",LOGO.vb);el.innerHTML=LOGO.inner});
-
-let lang="ar";try{lang=localStorage.getItem("arcadee_lang")||"ar"}catch(e){}
-let filter="all";
-let favs=[];try{favs=JSON.parse(localStorage.getItem("arcadee_favs")||"[]").filter(id=>typeof id==="string")}catch(e){favs=[]}
-const saveFavs=()=>{try{localStorage.setItem("arcadee_favs",JSON.stringify(favs))}catch(e){}};
-const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.2 0 3.6 1.2 4.3 2.4.7-1.2 2.1-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>';
-const favBtn=g=>{const on=favs.includes(g.id);return `<button class="fav" data-fav="${g.id}" aria-pressed="${on}" aria-label="${esc(STR[lang][on?"favDel":"favAdd"]+": "+g[lang].n)}">${HEART}</button>`};
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const liveList=()=>GAMES.filter(g=>g.status==="live");
-
-function render(){
-  const S=STR[lang];
-  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
-  document.querySelectorAll("[data-s]").forEach(el=>{const v=S[el.dataset.s];if(typeof v==="string")el.textContent=v});
-  document.querySelectorAll("[data-h]").forEach(el=>{el.innerHTML=S[el.dataset.h]});
-  $("lang").textContent=lang==="ar"?"EN":"ع";
-  const LIVE=liveList(),NEW=LIVE[LIVE.length-1];
-  document.querySelector('[data-s="pill"]').textContent=S.pill(LIVE.length);
-  const nb=$("newBtn");nb.href="#"+NEW.id;nb.textContent=S.tryNew+NEW[lang].n;
-  const words=GAMES.map(g=>g[lang].n.toUpperCase());let half="";for(let k=0;k<3;k++)half+=words.map(w=>`<span>${esc(w)}</span><span>★</span>`).join("");
-  $("tick").innerHTML=half+half;
-  $("spT").textContent=NEW.full[lang];$("spFeat").innerHTML=NEW.feat[lang].map(f=>`<li>${esc(f)}</li>`).join("");
-  $("spShot").href=$("spBtn").href="#"+NEW.id;$("spImg").src=NEW.img;$("spImg").alt=NEW[lang].n;$("spBtn").textContent="▶ "+S.playX+NEW[lang].n;
-  let bs=0;try{bs=+localStorage.getItem(NEW.best)||0}catch(e){}$("best").textContent=String(bs).padStart(6,"0");
-  cab(LIVE);
-  $("chips").innerHTML=`<button class="chip2 f" data-g="fav" aria-pressed="${filter==="fav"}">♥ ${esc(S.fav)} <b>${favs.length}</b></button>`+["all","platformer","maze","speed","action"].map(g=>`<button class="chip2" data-g="${g}" aria-pressed="${g===filter}">${esc(S[g])}</button>`).join("");
-  const list=GAMES.filter(g=>filter==="all"||(filter==="fav"?favs.includes(g.id):g.genre===filter));
-  const FL=favs.map(id=>GAMES.find(g=>g.id===id)).filter(Boolean);
-  $("favs").hidden=!FL.length;
-  $("frow").innerHTML=FL.map(g=>{const live=g.status==="live";let th;if(g.img)th=`<img src="${g.img}" alt="">`;else{const s2=svgSprite(g.sprite);th=`<svg viewBox="${s2.vb}" shape-rendering="crispEdges">${s2.inner}</svg>`}
-    return `<article class="fcard"><div class="thumb" style="background:${g.bg||"#000"}">${favBtn(g)}${th}</div><div class="fb"><h3>${esc(g[lang].n)}</h3>${live?`<a class="btn y" href="#${g.id}">▶ ${esc(S.live)}</a>`:`<button class="btn" disabled>${esc(S.soon)}</button>`}</div></article>`}).join("");
-  $("grid").innerHTML=list.length?list.map(g=>{
-    const L=g[lang],live=g.status==="live";
-    let th;
-    if(g.img)th=`<img src="${g.img}" alt="">`;else{const s=svgSprite(g.sprite);th=`<svg viewBox="${s.vb}" shape-rendering="crispEdges">${s.inner}</svg>`}
-    return `<article class="card">
-      <div class="thumb" style="background:${g.bg||"#000"}">${favBtn(g)}${g===NEW?`<span class="badge r">${esc(S.isNew)}</span>`:""}${live?"":`<span class="badge s r">${esc(S.soonB)}</span>`}${th}</div>
+<script>{
+  let svgSprite2 = function(name) {
+    const s = SPR[name], h = s.map.length, w = s.map[0].length;
+    let r = s.bg ? `<rect width="${w}" height="${h}" rx="2.4" fill="${s.bg}"/>` : "";
+    s.map.forEach((row, y) => [...row].forEach((c2, x) => {
+      if (c2 !== ".") r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${s.pal[c2]}"/>`;
+    }));
+    return { vb: `0 0 ${w} ${h}`, inner: r };
+  }, render2 = function() {
+    const S = STR[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.querySelectorAll("[data-s]").forEach((el) => {
+      const v = S[el.dataset.s];
+      if (typeof v === "string") el.textContent = v;
+    });
+    document.querySelectorAll("[data-h]").forEach((el) => {
+      el.innerHTML = S[el.dataset.h];
+    });
+    $("lang").textContent = lang === "ar" ? "EN" : "ع";
+    const LIVE = liveList(), NEW = LIVE[LIVE.length - 1];
+    document.querySelector('[data-s="pill"]').textContent = S.pill(LIVE.length);
+    const nb = $("newBtn");
+    nb.href = "#" + NEW.id;
+    nb.textContent = S.tryNew + NEW[lang].n;
+    const words = GAMES.map((g) => g[lang].n.toUpperCase());
+    let half = "";
+    for (let k = 0; k < 3; k++) half += words.map((w) => `<span>${esc(w)}</span><span>★</span>`).join("");
+    $("tick").innerHTML = half + half;
+    $("spT").textContent = NEW.full[lang];
+    $("spFeat").innerHTML = NEW.feat[lang].map((f) => `<li>${esc(f)}</li>`).join("");
+    $("spShot").href = $("spBtn").href = "#" + NEW.id;
+    $("spImg").src = NEW.img;
+    $("spImg").alt = NEW[lang].n;
+    $("spBtn").textContent = "▶ " + S.playX + NEW[lang].n;
+    let bs = 0;
+    try {
+      bs = +localStorage.getItem(NEW.best) || 0;
+    } catch (e) {
+    }
+    $("best").textContent = String(bs).padStart(6, "0");
+    cab2(LIVE);
+    $("chips").innerHTML = `<button class="chip2 f" data-g="fav" aria-pressed="${filter === "fav"}">♥ ${esc(S.fav)} <b>${favs.length}</b></button>` + ["all", "platformer", "maze", "speed", "action"].map((g) => `<button class="chip2" data-g="${g}" aria-pressed="${g === filter}">${esc(S[g])}</button>`).join("");
+    const list = GAMES.filter((g) => filter === "all" || (filter === "fav" ? favs.includes(g.id) : g.genre === filter));
+    const FL = favs.map((id) => GAMES.find((g) => g.id === id)).filter(Boolean);
+    $("favs").hidden = !FL.length;
+    $("frow").innerHTML = FL.map((g) => {
+      const live = g.status === "live";
+      let th;
+      if (g.img) th = `<img src="${g.img}" alt="">`;
+      else {
+        const s2 = svgSprite2(g.sprite);
+        th = `<svg viewBox="${s2.vb}" shape-rendering="crispEdges">${s2.inner}</svg>`;
+      }
+      return `<article class="fcard"><div class="thumb" style="background:${g.bg || "#000"}">${favBtn(g)}${th}</div><div class="fb"><h3>${esc(g[lang].n)}</h3>${live ? `<a class="btn y" href="#${g.id}">▶ ${esc(S.live)}</a>` : `<button class="btn" disabled>${esc(S.soon)}</button>`}</div></article>`;
+    }).join("");
+    $("grid").innerHTML = list.length ? list.map((g) => {
+      const L = g[lang], live = g.status === "live";
+      let th;
+      if (g.img) th = `<img src="${g.img}" alt="">`;
+      else {
+        const s = svgSprite2(g.sprite);
+        th = `<svg viewBox="${s.vb}" shape-rendering="crispEdges">${s.inner}</svg>`;
+      }
+      return `<article class="card">
+      <div class="thumb" style="background:${g.bg || "#000"}">${favBtn(g)}${g === NEW ? `<span class="badge r">${esc(S.isNew)}</span>` : ""}${live ? "" : `<span class="badge s r">${esc(S.soonB)}</span>`}${th}</div>
       <div class="cb"><h3>${esc(L.n)}</h3><span class="en">${esc(g.en_n)}</span><p>${esc(L.d)}</p>
-      <div class="meta"><span class="tag">${esc(S[g.genre])}</span>${live?`<a class="btn y" href="#${g.id}">▶ ${esc(S.live)}</a>`:`<button class="btn" disabled>${esc(S.soon)}</button>`}</div></div></article>`}).join(""):`<div class="empty">${esc(filter==="fav"?S.favEmpty:S.empty)}</div>`;
-}
-
-/* cabinet carousel */
-let ci=0,cabT=null,idle=0;
-const reel=$("reel");
-function cab(LIVE){
-  reel.innerHTML=LIVE.map(g=>`<a class="slide" href="#${g.id}"><img src="${g.img}" alt="${esc(g[lang].n)}"><span class="play">▶ ${esc(STR[lang].playX+g[lang].n)}</span></a>`).join("");
-  ci=Math.min(ci,LIVE.length-1);reel.scrollLeft=ci*reel.clientWidth;dots(LIVE.length);
-}
-function dots(n){$("cabDots").innerHTML=Array.from({length:n},(_,i)=>`<button aria-label="${i+1}" aria-current="${i===ci}" data-i="${i}"></button>`).join("")}
-function go(i,user){const n=liveList().length;ci=(i+n)%n;reel.scrollTo({left:ci*reel.clientWidth,behavior:"smooth"});dots(n);if(user)idle=Date.now()}
-reel.addEventListener("scroll",()=>{const i=Math.round(reel.scrollLeft/Math.max(1,reel.clientWidth));if(i!==ci){ci=i;dots(liveList().length)}},{passive:true});
-["pointerdown","wheel","touchstart"].forEach(ev=>reel.addEventListener(ev,()=>idle=Date.now(),{passive:true}));
-$("prev").addEventListener("click",()=>go(ci-1,true));$("next").addEventListener("click",()=>go(ci+1,true));
-$("cabDots").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(+b.dataset.i,true)});
-addEventListener("resize",()=>{reel.scrollLeft=ci*reel.clientWidth});
-
-function toggleFav(id,btn){const i=favs.indexOf(id);if(i>=0)favs.splice(i,1);else favs.push(id);saveFavs();render();
-  const nb=document.querySelector(`#grid .fav[data-fav="${id}"]`);if(nb){nb.classList.add("pop")}}
-document.addEventListener("click",e=>{const b=e.target.closest(".fav");if(!b)return;e.preventDefault();e.stopPropagation();toggleFav(b.dataset.fav,b)});
-$("navFav").addEventListener("click",()=>{filter="fav";render()});
-$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip2");if(!b)return;filter=b.dataset.g;render()});
-$("lang").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";try{localStorage.setItem("arcadee_lang",lang)}catch(e){}render()});
-
-/* player routing on #game-id */
-const player=$("player"),frame=$("frame");
-function route(){
-  const id=location.hash.slice(1),g=GAMES.find(x=>x.id===id&&x.status==="live");
-  if(g){
-    try{localStorage.setItem("sm_lang",lang);localStorage.setItem("arcadee_lang",lang)}catch(e){}
-    $("pName").textContent=g[lang].n;
-    if(frame.dataset.id!==g.id){frame.src=g.src;frame.dataset.id=g.id}
-    if(player.hidden){const y=scrollY;document.body.dataset.sy=y;Object.assign(document.body.style,{position:"fixed",top:(-y)+"px",left:"0",right:"0",overflow:"hidden"});document.documentElement.style.overflow="hidden"}player.hidden=false;
-    frame.onload=()=>{try{frame.contentWindow.focus()}catch(e){}};
-    setTimeout(()=>{try{frame.contentWindow.focus()}catch(e){}},300);
-  }else if(!player.hidden){
-    player.hidden=true;Object.assign(document.body.style,{position:"",top:"",left:"",right:"",overflow:""});document.documentElement.style.overflow="";scrollTo(0,+document.body.dataset.sy||0);frame.src="about:blank";frame.dataset.id="";render();
-  }
-}
-$("close").addEventListener("click",()=>{if(location.hash)history.pushState("",document.title,location.pathname+location.search);route()});
-addEventListener("keydown",e=>{if(e.key==="Escape"&&!player.hidden)$("close").click()});
-addEventListener("hashchange",route);
-render();route();
-setInterval(()=>{if(player.hidden&&Date.now()-idle>6000)go(ci+1,false)},4000);
-
-/* ================= ACTION STAGE ================= */
-const cv=$("stage"),c=cv.getContext("2d");
-let SH=150,FY=SH-9;
-let SW=320,bg=null,scroll=0,F=0,zaps=0,actors=[],fx=[],pops=[],nextSpawn=20,shake=0;
-const RND=(a,b)=>a+Math.random()*(b-a);
-function size(){const r=cv.getBoundingClientRect();SH=r.width<640?112:150;FY=SH-9;SW=Math.max(260,Math.round(SH*r.width/Math.max(1,r.height)));cv.width=SW;cv.height=SH;c.imageSmoothingEnabled=false;buildBg()}
-function buildBg(){
-  bg=document.createElement("canvas");bg.width=SW;bg.height=SH;const x=bg.getContext("2d");const HZ=SH-34;
-  const g=x.createLinearGradient(0,0,0,HZ);g.addColorStop(0,"#3b1d93");g.addColorStop(.45,"#b23ad6");g.addColorStop(.78,"#ff6fae");g.addColorStop(1,"#ffc36b");
-  x.fillStyle=g;x.fillRect(0,0,SW,HZ);
-  for(let i=0;i<SW/5;i++){x.fillStyle=Math.random()<.3?"#ffe6ff":"#ffffffaa";x.fillRect(Math.random()*SW|0,Math.random()*HZ*.45|0,1,1)}
-  // striped synth sun
-  const sr=Math.round(SH*.27),sx=Math.round(Math.min(SW*.62,SW-sr-10)),sy=HZ-4;
-  const sg=x.createLinearGradient(0,sy-sr,0,sy);sg.addColorStop(0,"#fff27a");sg.addColorStop(.55,"#ffb347");sg.addColorStop(1,"#ff3fa4");
-  x.fillStyle=sg;x.beginPath();x.arc(sx,sy,sr,Math.PI,0);x.fill();
-  for(let k=0;k<6;k++){const yy=sy-16+k*3.2;x.fillStyle=g;x.save();x.beginPath();x.rect(sx-sr,yy,sr*2,1+k*.5);x.clip();x.fillStyle="#ff86b8";x.fillRect(sx-sr,yy,sr*2,3);x.restore()}
-  // low-poly pink dunes
-  const dune=(base,amp,col,col2,seed)=>{let px=0,py=base;x.fillStyle=col;x.beginPath();x.moveTo(0,HZ);const pts=[[0,base]];
-    for(let X=0;X<=SW+40;X+=40){const y=base-Math.abs(Math.sin((X+seed)/57))*amp-Math.abs(Math.sin((X+seed)/23))*amp*.4;pts.push([X,y])}
-    pts.forEach(p=>x.lineTo(p[0],p[1]));x.lineTo(SW+40,HZ);x.closePath();x.fill();
-    x.fillStyle=col2;for(let i=1;i<pts.length;i+=2){const[a,b]=pts[i-1],[cx2,cy2]=pts[i];x.beginPath();x.moveTo(a,b);x.lineTo(cx2,cy2);x.lineTo(cx2,HZ);x.closePath();x.fill()}};
-  dune(HZ-6,16,"#c23a9a","#d9509f",0);
-  // skyline: Jeddah tower houses + Diriyah towers, purple silhouettes with neon windows
-  let X=6;while(X<SW){const t=Math.random();if(X>sx-sr-10&&X<sx+sr-6){X+=8;continue}
-    if(t<.55){const w=18+Math.random()*16|0,h=24+Math.random()*26|0,top=HZ-h;x.fillStyle="#5a1f9a";x.fillRect(X,top,w,h);
-      for(let i=1;i<w-2;i+=4)x.fillRect(X+i,top-2,2,2);
-      x.fillStyle="#7a35c8";for(let fy=top+5;fy<HZ-4;fy+=7)x.fillRect(X+3,fy,w-6,4);
-      x.fillStyle="#5ff3ff";for(let fy=top+6;fy<HZ-4;fy+=7)for(let fx2=X+4;fx2<X+w-4;fx2+=3)if(Math.random()<.35)x.fillRect(fx2,fy+1,1,1);
-      X+=w+6+Math.random()*16|0}
-    else{const h=26+Math.random()*16|0;for(let r=0;r<h;r++){const w=3+Math.floor(r/6);x.fillStyle="#4a1680";x.fillRect(X+6-(w>>1),HZ-h+r,w,1)}
-      x.fillStyle="#ffd27a";x.fillRect(X+6,HZ-h+8,1,1);X+=18+Math.random()*12|0}}
-  dune(HZ+2,10,"#ff4fa3","#ff7cc4",90);
-  // neon palms on the horizon
-  const palm=(px,h,col)=>{x.fillStyle=col;for(let k=0;k<h;k++)x.fillRect(px+Math.round(Math.sin(k/7)*2),HZ-k,1,1);
-    const tx=px+Math.round(Math.sin(h/7)*2),ty=HZ-h;[[-7,2],[-6,-1],[-3,-3],[3,-3],[6,-1],[7,2],[-4,4],[4,4]].forEach(([dx,dy])=>{const st=Math.max(Math.abs(dx),Math.abs(dy));for(let k=1;k<=st;k++)x.fillRect(tx+Math.round(dx*k/st),ty+Math.round(dy*k/st+(k>st/2?k*.25:0)),1,1)})};
-  for(let px=14;px<SW;px+=40+Math.random()*50)palm(px|0,14+Math.random()*12|0,Math.random()<.5?"#39f3ff":"#2a0f4f");
-  x.fillStyle="#ffe0f3";x.fillRect(0,HZ,SW,1);
-}
-function drawGrid(){
-  const HZ=SH-34;const g=c.createLinearGradient(0,HZ,0,SH);g.addColorStop(0,"#6b1fa8");g.addColorStop(1,"#2a0f4f");c.fillStyle=g;c.fillRect(0,HZ+1,SW,SH-HZ);
-  c.fillStyle="#ff4fd8";const vx=SW/2;
-  for(let k=-24;k<=24;k++){const xt=vx+k*7,xb=vx+k*34;c.strokeStyle=k%2?"#ff4fd8aa":"#39f3ffaa";c.lineWidth=1;c.beginPath();c.moveTo(xt,HZ+1);c.lineTo(xb,SH);c.stroke()}
-  for(let i=0;i<9;i++){const p=((i+scroll)%9)/9,y=HZ+1+(SH-HZ)*p*p;c.fillStyle=`rgba(57,243,255,${.25+p*.6})`;c.fillRect(0,Math.round(y),SW,1)}
-}
-function map(name,x,y,flip,tint){const s=SPR[name],h=s.map.length,w=s.map[0].length;
-  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const ch=s.map[j][flip?w-1-i:i];if(ch===".")continue;c.fillStyle=tint||s.pal[ch];c.fillRect(Math.round(x)+i,Math.round(y)+j,1,1)}}
-function outlineMap(name,x,y,flip){for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])map(name,x+a,y+b,flip,"#2a0f4f");map(name,x,y,flip)}
-function majed(x,y,big,f,fr,air,ol){
-  if(!ol){for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])majed(x+a,y+b,big,f,fr,air,1)}
-  const h=big?24:16;x=Math.round(x);y=Math.round(y);
-  const p=(lx,ly,w,hh,col)=>{c.fillStyle=ol?"#2a0f4f":col;c.fillRect(f>0?x+lx:x+12-lx-w,y+ly,w,hh)};
-  const R="#d42a2a",Wt="#f6f2ea";
-  for(let j=0;j<7;j++)for(let i=0;i<3;i++)p(i,3+j,1,1,((i+j)&1)?R:Wt);
-  for(let j=0;j<2;j++)for(let i=3;i<10;i++)p(i,j,1,1,((i+j)&1)?R:Wt);
-  p(2,2,9,1,"#141414");p(3,3,7,5,"#c98a5a");p(10,3,1,4,R);p(8,4,1,1,"#1a1010");p(6,6,4,1,"#2a1a10");p(5,7,5,1,"#3a2416");
-  const by=8,bh=h-10;p(2,by,8,bh,"#f4f3ee");p(2,by,1,bh,"#d4d1c6");
-  if(big){p(1,by,2,bh,"#4a2e1a");p(9,by,2,bh,"#4a2e1a");p(3,by,1,bh,"#e0b040");p(8,by,1,bh,"#e0b040")}
-  const sw=air?-2:(fr===1?1:fr===3?-1:0);p(6+sw,by+2,2,4,"#e6e3da");p(6+sw,by+6,2,1,"#c98a5a");
-  const fy=h-2,S="#3a2416";
-  if(air){p(3,fy,3,2,S);p(8,fy-1,3,2,S)}else if(fr===1){p(2,fy,3,2,S);p(8,fy,3,2,S)}else if(fr===3){p(4,fy,3,2,S);p(6,fy,3,2,S)}else{p(3,fy,3,2,S);p(7,fy,3,2,S)}
-}
-function tamr(cx,cy,dir,mouth,glow){
-  c.save();c.translate(Math.round(cx),Math.round(cy));if(dir<0)c.scale(-1,1);
-  if(glow){c.fillStyle="#ffd40066";c.beginPath();c.arc(0,0,10,0,7);c.fill()}
-  c.fillStyle="#2a0f4f";c.beginPath();c.moveTo(0,0);c.arc(0,0,7.6,mouth,Math.PI*2-mouth);c.closePath();c.fill();
-  c.fillStyle="#9a4416";c.beginPath();c.moveTo(0,0);c.arc(0,0,6.6,mouth,Math.PI*2-mouth);c.closePath();c.fill();
-  c.fillStyle="#c86a2e";c.fillRect(-4,-4,2,1);c.fillStyle="#e8b23c";c.fillRect(-3,-7,3,2);
-  c.fillStyle="#fff";c.fillRect(0,-5,2,2);c.fillStyle="#111";c.fillRect(1,-5,1,1);c.restore();
-}
-function boom(x,y,big){shake=big?6:3;fx.push({t:"ring",x,y,r:0,l:14});
-  const cols=["#fff","#ffd400","#ff3fa4","#39f3ff"];for(let i=0;i<(big?22:14);i++){const a=Math.random()*7,s=RND(.6,2.4);fx.push({t:"p",x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,l:RND(18,34),c:cols[i%4],s:Math.random()<.4?2:1})}}
-function pop(x,y,t,col){pops.push({x,y,t,l:46,col:col||"#fff"})}
-const ENEMY=new Set(["scorp","snake","mosq","dhab"]);
-function add(a){if(actors.length<20)actors.push(a);return a}
-function spawn(){
-  const r=Math.random();
-  if(r<.24)add({k:"majed",x:-16,y:FY-16,vx:.9,vy:0,big:Math.random()<.35,on:true});
-  else if(r<.38){const t=add({k:"tamr",x:SW+12,y:FY-8,vx:-1,vy:0,pow:Math.random()<.55,on:true});for(let i=1;i<7;i++)add({k:"pod",x:SW-20-i*16,y:FY-6})}
-  else if(r<.5)add({k:"falcon",x:-14,y:RND(SH*.12,SH*.3),vx:1.25,cd:20});
-  else if(r<.58)add({k:"jerb",x:-14,y:FY-12,vx:3.2,ph:0});
-  else{const n=1+(Math.random()*3|0);for(let i=0;i<n;i++){const k=["scorp","snake","dhab","mosq","scorp"][Math.random()*5|0];
-    add({k,x:SW+10+i*22,y:k==="mosq"?RND(SH*.35,SH*.62):FY-10,by:RND(SH*.35,SH*.62),vx:-(k==="dhab"?.6:k==="mosq"?.7:.45),ph:Math.random()*7})}}
-}
-function hit(a,b,m=0){return a.x-m<b.x+(b.w||12)&&a.x+(a.w||12)+m>b.x&&a.y-m<b.y+(b.h||12)&&a.y+(a.h||12)+m>b.y}
-function kill(e,how){e.dead=1;if(how==="squish"){fx.push({t:"sq",x:e.x,y:FY-3,l:22,k:e.k})}else boom(e.x+5,e.y+5,how==="big")}
-function step(){
-  F++;scroll=(scroll+.06)%9;if(shake>0)shake-=.5;
-  if(--nextSpawn<=0){spawn();nextSpawn=RND(40,95)|0}
-  for(const a of actors){if(a.dead)continue;
-    switch(a.k){
-      case"majed":{a.w=12;a.h=a.big?24:16;if(a.on)a.y=FY-a.h;
-        const foe=actors.find(e=>!e.dead&&ENEMY.has(e.k)&&e.k!=="mosq"&&e.x>a.x&&e.x-a.x<24);
-        if(a.on&&foe){a.vy=-3.3;a.on=false}
-        if(!a.on){a.vy+=.17;a.y+=a.vy;if(a.y>=FY-a.h){a.y=FY-a.h;a.on=true;a.vy=0}
-          if(a.vy>0)for(const e of actors)if(!e.dead&&ENEMY.has(e.k)&&e.k!=="mosq"&&hit(a,e,1)&&a.y+a.h<e.y+8){kill(e,"squish");a.vy=-2.6;pop(e.x,e.y-6,"+100")}}
-        a.x+=a.vx;break}
-      case"tamr":{a.w=a.h=14;a.x+=a.vx;if(!a.on){a.vy+=.2;a.y+=a.vy;if(a.y>=FY-8){a.y=FY-8;a.on=true}}
-        for(const e of actors){if(e.dead||e===a)continue;
-          if(e.k==="pod"&&Math.abs(e.x-a.x)<6){e.dead=1}
-          else if(ENEMY.has(e.k)&&e.k!=="mosq"&&Math.abs(e.x+5-a.x)<10){if(a.pow){kill(e,"eat");pop(e.x,e.y-6,"+200","#ffd400")}else if(a.on){a.vy=-3.4;a.on=false}}}
-        break}
-      case"falcon":{a.x+=a.vx;a.y+=Math.sin(F/12)*.3;
-        if(--a.cd<=0){const t=actors.filter(e=>!e.dead&&ENEMY.has(e.k)&&e.x>a.x-10).sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y))[0];
-          if(t){const dx=t.x+5-a.x-6,dy=t.y+5-a.y-8,d=Math.hypot(dx,dy)||1;add({k:"bolt",x:a.x+6,y:a.y+8,vx:dx/d*3.6,vy:dy/d*3.6,l:80});a.cd=38}else a.cd=10}break}
-      case"bolt":{a.x+=a.vx;a.y+=a.vy;if(--a.l<=0||a.y>FY)a.dead=1;
-        for(const e of actors)if(!e.dead&&ENEMY.has(e.k)&&a.x>e.x-2&&a.x<e.x+12&&a.y>e.y-2&&a.y<e.y+12){kill(e);a.dead=1;pop(e.x,e.y-6,"+150","#39f3ff");break}break}
-      case"jerb":{a.x+=a.vx;a.ph+=.35;a.y=FY-12-Math.abs(Math.sin(a.ph))*9;if(F%3===0)fx.push({t:"p",x:a.x,y:FY-2,vx:-RND(.3,1),vy:-RND(0,.6),l:16,c:"#ffd7a8",s:1});break}
-      case"mosq":{a.x+=a.vx;a.ph+=.08;a.y=a.by+Math.sin(a.ph)*8;break}
-      case"pod":break;
-      default:a.x+=a.vx;
+      <div class="meta"><span class="tag">${esc(S[g.genre])}</span>${live ? `<a class="btn y" href="#${g.id}">▶ ${esc(S.live)}</a>` : `<button class="btn" disabled>${esc(S.soon)}</button>`}</div></div></article>`;
+    }).join("") : `<div class="empty">${esc(filter === "fav" ? S.favEmpty : S.empty)}</div>`;
+  }, cab2 = function(LIVE) {
+    reel.innerHTML = LIVE.map((g) => `<a class="slide" href="#${g.id}"><img src="${g.img}" alt="${esc(g[lang].n)}"><span class="play">▶ ${esc(STR[lang].playX + g[lang].n)}</span></a>`).join("");
+    ci = Math.min(ci, LIVE.length - 1);
+    reel.scrollLeft = ci * reel.clientWidth;
+    dots2(LIVE.length);
+  }, dots2 = function(n) {
+    $("cabDots").innerHTML = Array.from({ length: n }, (_, i) => `<button aria-label="${i + 1}" aria-current="${i === ci}" data-i="${i}"></button>`).join("");
+  }, go2 = function(i, user) {
+    const n = liveList().length;
+    ci = (i + n) % n;
+    reel.scrollTo({ left: ci * reel.clientWidth, behavior: "smooth" });
+    dots2(n);
+    if (user) idle = Date.now();
+  }, toggleFav2 = function(id, btn) {
+    const i = favs.indexOf(id);
+    if (i >= 0) favs.splice(i, 1);
+    else favs.push(id);
+    saveFavs();
+    render2();
+    const nb = document.querySelector(`#grid .fav[data-fav="${id}"]`);
+    if (nb) {
+      nb.classList.add("pop");
     }
-    if(a.x<-40||a.x>SW+40)a.dead=1;
+  }, route2 = function() {
+    const id = location.hash.slice(1), g = GAMES.find((x) => x.id === id && x.status === "live");
+    if (g) {
+      try {
+        localStorage.setItem("sm_lang", lang);
+        localStorage.setItem("arcadee_lang", lang);
+      } catch (e) {
+      }
+      $("pName").textContent = g[lang].n;
+      if (frame.dataset.id !== g.id) {
+        frame.src = g.src;
+        frame.dataset.id = g.id;
+      }
+      if (player.hidden) {
+        const y = scrollY;
+        document.body.dataset.sy = y;
+        Object.assign(document.body.style, { position: "fixed", top: -y + "px", left: "0", right: "0", overflow: "hidden" });
+        document.documentElement.style.overflow = "hidden";
+      }
+      player.hidden = false;
+      frame.onload = () => {
+        try {
+          frame.contentWindow.focus();
+        } catch (e) {
+        }
+      };
+      setTimeout(() => {
+        try {
+          frame.contentWindow.focus();
+        } catch (e) {
+        }
+      }, 300);
+    } else if (!player.hidden) {
+      player.hidden = true;
+      Object.assign(document.body.style, { position: "", top: "", left: "", right: "", overflow: "" });
+      document.documentElement.style.overflow = "";
+      scrollTo(0, +document.body.dataset.sy || 0);
+      frame.src = "about:blank";
+      frame.dataset.id = "";
+      render2();
+    }
+  }, size2 = function() {
+    const r = cv.getBoundingClientRect();
+    SH = r.width < 640 ? 112 : 150;
+    FY = SH - 9;
+    SW = Math.max(260, Math.round(SH * r.width / Math.max(1, r.height)));
+    cv.width = SW;
+    cv.height = SH;
+    c.imageSmoothingEnabled = false;
+    buildBg2();
+  }, buildBg2 = function() {
+    bg = document.createElement("canvas");
+    bg.width = SW;
+    bg.height = SH;
+    const x = bg.getContext("2d");
+    const HZ = SH - 34;
+    const g = x.createLinearGradient(0, 0, 0, HZ);
+    g.addColorStop(0, "#3b1d93");
+    g.addColorStop(0.45, "#b23ad6");
+    g.addColorStop(0.78, "#ff6fae");
+    g.addColorStop(1, "#ffc36b");
+    x.fillStyle = g;
+    x.fillRect(0, 0, SW, HZ);
+    for (let i = 0; i < SW / 5; i++) {
+      x.fillStyle = Math.random() < 0.3 ? "#ffe6ff" : "#ffffffaa";
+      x.fillRect(Math.random() * SW | 0, Math.random() * HZ * 0.45 | 0, 1, 1);
+    }
+    const sr = Math.round(SH * 0.27), sx = Math.round(Math.min(SW * 0.62, SW - sr - 10)), sy = HZ - 4;
+    const sg = x.createLinearGradient(0, sy - sr, 0, sy);
+    sg.addColorStop(0, "#fff27a");
+    sg.addColorStop(0.55, "#ffb347");
+    sg.addColorStop(1, "#ff3fa4");
+    x.fillStyle = sg;
+    x.beginPath();
+    x.arc(sx, sy, sr, Math.PI, 0);
+    x.fill();
+    for (let k = 0; k < 6; k++) {
+      const yy = sy - 16 + k * 3.2;
+      x.fillStyle = g;
+      x.save();
+      x.beginPath();
+      x.rect(sx - sr, yy, sr * 2, 1 + k * 0.5);
+      x.clip();
+      x.fillStyle = "#ff86b8";
+      x.fillRect(sx - sr, yy, sr * 2, 3);
+      x.restore();
+    }
+    const dune = (base, amp, col, col2, seed) => {
+      let px = 0, py = base;
+      x.fillStyle = col;
+      x.beginPath();
+      x.moveTo(0, HZ);
+      const pts = [[0, base]];
+      for (let X2 = 0; X2 <= SW + 40; X2 += 40) {
+        const y = base - Math.abs(Math.sin((X2 + seed) / 57)) * amp - Math.abs(Math.sin((X2 + seed) / 23)) * amp * 0.4;
+        pts.push([X2, y]);
+      }
+      pts.forEach((p) => x.lineTo(p[0], p[1]));
+      x.lineTo(SW + 40, HZ);
+      x.closePath();
+      x.fill();
+      x.fillStyle = col2;
+      for (let i = 1; i < pts.length; i += 2) {
+        const [a, b] = pts[i - 1], [cx2, cy2] = pts[i];
+        x.beginPath();
+        x.moveTo(a, b);
+        x.lineTo(cx2, cy2);
+        x.lineTo(cx2, HZ);
+        x.closePath();
+        x.fill();
+      }
+    };
+    dune(HZ - 6, 16, "#c23a9a", "#d9509f", 0);
+    let X = 6;
+    while (X < SW) {
+      const t = Math.random();
+      if (X > sx - sr - 10 && X < sx + sr - 6) {
+        X += 8;
+        continue;
+      }
+      if (t < 0.55) {
+        const w = 18 + Math.random() * 16 | 0, h = 24 + Math.random() * 26 | 0, top = HZ - h;
+        x.fillStyle = "#5a1f9a";
+        x.fillRect(X, top, w, h);
+        for (let i = 1; i < w - 2; i += 4) x.fillRect(X + i, top - 2, 2, 2);
+        x.fillStyle = "#7a35c8";
+        for (let fy = top + 5; fy < HZ - 4; fy += 7) x.fillRect(X + 3, fy, w - 6, 4);
+        x.fillStyle = "#5ff3ff";
+        for (let fy = top + 6; fy < HZ - 4; fy += 7) for (let fx2 = X + 4; fx2 < X + w - 4; fx2 += 3) if (Math.random() < 0.35) x.fillRect(fx2, fy + 1, 1, 1);
+        X += w + 6 + Math.random() * 16 | 0;
+      } else {
+        const h = 26 + Math.random() * 16 | 0;
+        for (let r = 0; r < h; r++) {
+          const w = 3 + Math.floor(r / 6);
+          x.fillStyle = "#4a1680";
+          x.fillRect(X + 6 - (w >> 1), HZ - h + r, w, 1);
+        }
+        x.fillStyle = "#ffd27a";
+        x.fillRect(X + 6, HZ - h + 8, 1, 1);
+        X += 18 + Math.random() * 12 | 0;
+      }
+    }
+    dune(HZ + 2, 10, "#ff4fa3", "#ff7cc4", 90);
+    const palm = (px, h, col) => {
+      x.fillStyle = col;
+      for (let k = 0; k < h; k++) x.fillRect(px + Math.round(Math.sin(k / 7) * 2), HZ - k, 1, 1);
+      const tx = px + Math.round(Math.sin(h / 7) * 2), ty = HZ - h;
+      [[-7, 2], [-6, -1], [-3, -3], [3, -3], [6, -1], [7, 2], [-4, 4], [4, 4]].forEach(([dx, dy]) => {
+        const st = Math.max(Math.abs(dx), Math.abs(dy));
+        for (let k = 1; k <= st; k++) x.fillRect(tx + Math.round(dx * k / st), ty + Math.round(dy * k / st + (k > st / 2 ? k * 0.25 : 0)), 1, 1);
+      });
+    };
+    for (let px = 14; px < SW; px += 40 + Math.random() * 50) palm(px | 0, 14 + Math.random() * 12 | 0, Math.random() < 0.5 ? "#39f3ff" : "#2a0f4f");
+    x.fillStyle = "#ffe0f3";
+    x.fillRect(0, HZ, SW, 1);
+  }, drawGrid2 = function() {
+    const HZ = SH - 34;
+    const g = c.createLinearGradient(0, HZ, 0, SH);
+    g.addColorStop(0, "#6b1fa8");
+    g.addColorStop(1, "#2a0f4f");
+    c.fillStyle = g;
+    c.fillRect(0, HZ + 1, SW, SH - HZ);
+    c.fillStyle = "#ff4fd8";
+    const vx = SW / 2;
+    for (let k = -24; k <= 24; k++) {
+      const xt = vx + k * 7, xb = vx + k * 34;
+      c.strokeStyle = k % 2 ? "#ff4fd8aa" : "#39f3ffaa";
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(xt, HZ + 1);
+      c.lineTo(xb, SH);
+      c.stroke();
+    }
+    for (let i = 0; i < 9; i++) {
+      const p = (i + scroll) % 9 / 9, y = HZ + 1 + (SH - HZ) * p * p;
+      c.fillStyle = `rgba(57,243,255,${0.25 + p * 0.6})`;
+      c.fillRect(0, Math.round(y), SW, 1);
+    }
+  }, map2 = function(name, x, y, flip, tint) {
+    const s = SPR[name], h = s.map.length, w = s.map[0].length;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const ch = s.map[j][flip ? w - 1 - i : i];
+      if (ch === ".") continue;
+      c.fillStyle = tint || s.pal[ch];
+      c.fillRect(Math.round(x) + i, Math.round(y) + j, 1, 1);
+    }
+  }, outlineMap2 = function(name, x, y, flip) {
+    for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) map2(name, x + a, y + b, flip, "#2a0f4f");
+    map2(name, x, y, flip);
+  }, majed2 = function(x, y, big, f, fr, air, ol) {
+    if (!ol) {
+      for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) majed2(x + a, y + b, big, f, fr, air, 1);
+    }
+    const h = big ? 24 : 16;
+    x = Math.round(x);
+    y = Math.round(y);
+    const p = (lx, ly, w, hh, col) => {
+      c.fillStyle = ol ? "#2a0f4f" : col;
+      c.fillRect(f > 0 ? x + lx : x + 12 - lx - w, y + ly, w, hh);
+    };
+    const R = "#d42a2a", Wt = "#f6f2ea";
+    for (let j = 0; j < 7; j++) for (let i = 0; i < 3; i++) p(i, 3 + j, 1, 1, i + j & 1 ? R : Wt);
+    for (let j = 0; j < 2; j++) for (let i = 3; i < 10; i++) p(i, j, 1, 1, i + j & 1 ? R : Wt);
+    p(2, 2, 9, 1, "#141414");
+    p(3, 3, 7, 5, "#c98a5a");
+    p(10, 3, 1, 4, R);
+    p(8, 4, 1, 1, "#1a1010");
+    p(6, 6, 4, 1, "#2a1a10");
+    p(5, 7, 5, 1, "#3a2416");
+    const by = 8, bh = h - 10;
+    p(2, by, 8, bh, "#f4f3ee");
+    p(2, by, 1, bh, "#d4d1c6");
+    if (big) {
+      p(1, by, 2, bh, "#4a2e1a");
+      p(9, by, 2, bh, "#4a2e1a");
+      p(3, by, 1, bh, "#e0b040");
+      p(8, by, 1, bh, "#e0b040");
+    }
+    const sw = air ? -2 : fr === 1 ? 1 : fr === 3 ? -1 : 0;
+    p(6 + sw, by + 2, 2, 4, "#e6e3da");
+    p(6 + sw, by + 6, 2, 1, "#c98a5a");
+    const fy = h - 2, S = "#3a2416";
+    if (air) {
+      p(3, fy, 3, 2, S);
+      p(8, fy - 1, 3, 2, S);
+    } else if (fr === 1) {
+      p(2, fy, 3, 2, S);
+      p(8, fy, 3, 2, S);
+    } else if (fr === 3) {
+      p(4, fy, 3, 2, S);
+      p(6, fy, 3, 2, S);
+    } else {
+      p(3, fy, 3, 2, S);
+      p(7, fy, 3, 2, S);
+    }
+  }, tamr2 = function(cx, cy, dir, mouth, glow) {
+    c.save();
+    c.translate(Math.round(cx), Math.round(cy));
+    if (dir < 0) c.scale(-1, 1);
+    if (glow) {
+      c.fillStyle = "#ffd40066";
+      c.beginPath();
+      c.arc(0, 0, 10, 0, 7);
+      c.fill();
+    }
+    c.fillStyle = "#2a0f4f";
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.arc(0, 0, 7.6, mouth, Math.PI * 2 - mouth);
+    c.closePath();
+    c.fill();
+    c.fillStyle = "#9a4416";
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.arc(0, 0, 6.6, mouth, Math.PI * 2 - mouth);
+    c.closePath();
+    c.fill();
+    c.fillStyle = "#c86a2e";
+    c.fillRect(-4, -4, 2, 1);
+    c.fillStyle = "#e8b23c";
+    c.fillRect(-3, -7, 3, 2);
+    c.fillStyle = "#fff";
+    c.fillRect(0, -5, 2, 2);
+    c.fillStyle = "#111";
+    c.fillRect(1, -5, 1, 1);
+    c.restore();
+  }, boom2 = function(x, y, big) {
+    shake = big ? 6 : 3;
+    fx.push({ t: "ring", x, y, r: 0, l: 14 });
+    const cols = ["#fff", "#ffd400", "#ff3fa4", "#39f3ff"];
+    for (let i = 0; i < (big ? 22 : 14); i++) {
+      const a = Math.random() * 7, s = RND(0.6, 2.4);
+      fx.push({ t: "p", x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1, l: RND(18, 34), c: cols[i % 4], s: Math.random() < 0.4 ? 2 : 1 });
+    }
+  }, pop2 = function(x, y, t, col) {
+    pops.push({ x, y, t, l: 46, col: col || "#fff" });
+  }, add2 = function(a) {
+    if (actors.length < 20) actors.push(a);
+    return a;
+  }, spawn2 = function() {
+    const r = Math.random();
+    if (r < 0.24) add2({ k: "majed", x: -16, y: FY - 16, vx: 0.9, vy: 0, big: Math.random() < 0.35, on: true });
+    else if (r < 0.38) {
+      const t = add2({ k: "tamr", x: SW + 12, y: FY - 8, vx: -1, vy: 0, pow: Math.random() < 0.55, on: true });
+      for (let i = 1; i < 7; i++) add2({ k: "pod", x: SW - 20 - i * 16, y: FY - 6 });
+    } else if (r < 0.5) add2({ k: "falcon", x: -14, y: RND(SH * 0.12, SH * 0.3), vx: 1.25, cd: 20 });
+    else if (r < 0.58) add2({ k: "jerb", x: -14, y: FY - 12, vx: 3.2, ph: 0 });
+    else {
+      const n = 1 + (Math.random() * 3 | 0);
+      for (let i = 0; i < n; i++) {
+        const k = ["scorp", "snake", "dhab", "mosq", "scorp"][Math.random() * 5 | 0];
+        add2({ k, x: SW + 10 + i * 22, y: k === "mosq" ? RND(SH * 0.35, SH * 0.62) : FY - 10, by: RND(SH * 0.35, SH * 0.62), vx: -(k === "dhab" ? 0.6 : k === "mosq" ? 0.7 : 0.45), ph: Math.random() * 7 });
+      }
+    }
+  }, hit2 = function(a, b, m = 0) {
+    return a.x - m < b.x + (b.w || 12) && a.x + (a.w || 12) + m > b.x && a.y - m < b.y + (b.h || 12) && a.y + (a.h || 12) + m > b.y;
+  }, kill2 = function(e, how) {
+    e.dead = 1;
+    if (how === "squish") {
+      fx.push({ t: "sq", x: e.x, y: FY - 3, l: 22, k: e.k });
+    } else boom2(e.x + 5, e.y + 5, how === "big");
+  }, step2 = function() {
+    F++;
+    scroll = (scroll + 0.06) % 9;
+    if (shake > 0) shake -= 0.5;
+    if (--nextSpawn <= 0) {
+      spawn2();
+      nextSpawn = RND(40, 95) | 0;
+    }
+    for (const a of actors) {
+      if (a.dead) continue;
+      switch (a.k) {
+        case "majed": {
+          a.w = 12;
+          a.h = a.big ? 24 : 16;
+          if (a.on) a.y = FY - a.h;
+          const foe = actors.find((e) => !e.dead && ENEMY.has(e.k) && e.k !== "mosq" && e.x > a.x && e.x - a.x < 24);
+          if (a.on && foe) {
+            a.vy = -3.3;
+            a.on = false;
+          }
+          if (!a.on) {
+            a.vy += 0.17;
+            a.y += a.vy;
+            if (a.y >= FY - a.h) {
+              a.y = FY - a.h;
+              a.on = true;
+              a.vy = 0;
+            }
+            if (a.vy > 0) {
+              for (const e of actors) if (!e.dead && ENEMY.has(e.k) && e.k !== "mosq" && hit2(a, e, 1) && a.y + a.h < e.y + 8) {
+                kill2(e, "squish");
+                a.vy = -2.6;
+                pop2(e.x, e.y - 6, "+100");
+              }
+            }
+          }
+          a.x += a.vx;
+          break;
+        }
+        case "tamr": {
+          a.w = a.h = 14;
+          a.x += a.vx;
+          if (!a.on) {
+            a.vy += 0.2;
+            a.y += a.vy;
+            if (a.y >= FY - 8) {
+              a.y = FY - 8;
+              a.on = true;
+            }
+          }
+          for (const e of actors) {
+            if (e.dead || e === a) continue;
+            if (e.k === "pod" && Math.abs(e.x - a.x) < 6) {
+              e.dead = 1;
+            } else if (ENEMY.has(e.k) && e.k !== "mosq" && Math.abs(e.x + 5 - a.x) < 10) {
+              if (a.pow) {
+                kill2(e, "eat");
+                pop2(e.x, e.y - 6, "+200", "#ffd400");
+              } else if (a.on) {
+                a.vy = -3.4;
+                a.on = false;
+              }
+            }
+          }
+          break;
+        }
+        case "falcon": {
+          a.x += a.vx;
+          a.y += Math.sin(F / 12) * 0.3;
+          if (--a.cd <= 0) {
+            const t = actors.filter((e) => !e.dead && ENEMY.has(e.k) && e.x > a.x - 10).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0];
+            if (t) {
+              const dx = t.x + 5 - a.x - 6, dy = t.y + 5 - a.y - 8, d = Math.hypot(dx, dy) || 1;
+              add2({ k: "bolt", x: a.x + 6, y: a.y + 8, vx: dx / d * 3.6, vy: dy / d * 3.6, l: 80 });
+              a.cd = 38;
+            } else a.cd = 10;
+          }
+          break;
+        }
+        case "bolt": {
+          a.x += a.vx;
+          a.y += a.vy;
+          if (--a.l <= 0 || a.y > FY) a.dead = 1;
+          for (const e of actors) if (!e.dead && ENEMY.has(e.k) && a.x > e.x - 2 && a.x < e.x + 12 && a.y > e.y - 2 && a.y < e.y + 12) {
+            kill2(e);
+            a.dead = 1;
+            pop2(e.x, e.y - 6, "+150", "#39f3ff");
+            break;
+          }
+          break;
+        }
+        case "jerb": {
+          a.x += a.vx;
+          a.ph += 0.35;
+          a.y = FY - 12 - Math.abs(Math.sin(a.ph)) * 9;
+          if (F % 3 === 0) fx.push({ t: "p", x: a.x, y: FY - 2, vx: -RND(0.3, 1), vy: -RND(0, 0.6), l: 16, c: "#ffd7a8", s: 1 });
+          break;
+        }
+        case "mosq": {
+          a.x += a.vx;
+          a.ph += 0.08;
+          a.y = a.by + Math.sin(a.ph) * 8;
+          break;
+        }
+        case "pod":
+          break;
+        default:
+          a.x += a.vx;
+      }
+      if (a.x < -40 || a.x > SW + 40) a.dead = 1;
+    }
+    actors = actors.filter((a) => !a.dead);
+    for (const f of fx) {
+      f.l--;
+      if (f.t === "p") {
+        f.x += f.vx;
+        f.y += f.vy;
+        f.vy += 0.08;
+      } else if (f.t === "ring") f.r += 1.1;
+    }
+    fx = fx.filter((f) => f.l > 0);
+    for (const p of pops) {
+      p.l--;
+      p.y -= 0.35;
+    }
+    pops = pops.filter((p) => p.l > 0);
+  }, draw2 = function() {
+    c.save();
+    if (shake > 0) c.translate(Math.round(RND(-shake, shake) / 2), Math.round(RND(-shake, shake) / 2));
+    c.drawImage(bg, 0, 0);
+    drawGrid2();
+    const sorted = actors.slice().sort((p, q) => (p.k === "pod" ? -1 : 0) - (q.k === "pod" ? -1 : 0));
+    for (const a of sorted) {
+      switch (a.k) {
+        case "majed":
+          majed2(a.x, a.y, a.big, 1, Math.floor(F / 6) % 4, !a.on);
+          break;
+        case "tamr":
+          tamr2(a.x, a.y, -1, 0.15 + Math.abs(Math.sin(F / 4)) * 0.7, a.pow && F >> 3 & 1);
+          break;
+        case "pod":
+          c.fillStyle = "#2a0f4f";
+          c.fillRect(a.x - 2, a.y - 1, 5, 7);
+          c.fillStyle = "#9fc25e";
+          c.fillRect(a.x - 1, a.y, 3, 5);
+          c.fillStyle = "#d6eba4";
+          c.fillRect(a.x - 1, a.y + 1, 1, 2);
+          break;
+        case "falcon":
+          outlineMap2("falcon", a.x, a.y + (F >> 3 & 1), false);
+          break;
+        case "bolt":
+          c.fillStyle = "#fff";
+          c.fillRect(a.x - 1, a.y - 1, 3, 3);
+          c.fillStyle = "#39f3ff";
+          c.fillRect(a.x - a.vx, a.y - a.vy, 2, 2);
+          c.fillStyle = "#ff3fa4";
+          c.fillRect(a.x - a.vx * 2, a.y - a.vy * 2, 1, 1);
+          break;
+        case "jerb":
+          outlineMap2("jerboa", a.x, a.y, false);
+          break;
+        default:
+          outlineMap2(a.k, a.x, a.y + (a.k === "mosq" ? 0 : F >> 3 & 1), true);
+      }
+    }
+    for (const f of fx) {
+      if (f.t === "p") {
+        c.fillStyle = f.c;
+        c.fillRect(Math.round(f.x), Math.round(f.y), f.s, f.s);
+      } else if (f.t === "ring") {
+        c.strokeStyle = f.l > 7 ? "#fff" : "#ff3fa4";
+        c.lineWidth = 2;
+        c.beginPath();
+        c.arc(f.x, f.y, f.r, 0, 7);
+        c.stroke();
+        if (f.l > 10) {
+          c.fillStyle = "#fff";
+          c.beginPath();
+          c.arc(f.x, f.y, 6 - f.r / 3, 0, 7);
+          c.fill();
+        }
+      } else if (f.t === "sq") {
+        c.fillStyle = "#2a0f4f";
+        c.fillRect(Math.round(f.x) - 1, f.y - 1, 14, 4);
+        c.fillStyle = SPR[f.k].pal[Object.keys(SPR[f.k].pal)[0]];
+        c.fillRect(Math.round(f.x), f.y, 12, 2);
+      }
+    }
+    c.font = "bold 8px monospace";
+    c.textAlign = "center";
+    for (const p of pops) {
+      c.fillStyle = "#2a0f4f";
+      c.fillText(p.t, p.x + 6, p.y + 1);
+      c.fillText(p.t, p.x + 5, p.y);
+      c.fillStyle = p.col;
+      c.fillText(p.t, p.x + 5, p.y - 1);
+    }
+    c.restore();
+  }, loop2 = function(now) {
+    acc += Math.min(100, now - last);
+    last = now;
+    if (vis && player.hidden && !reduce) {
+      while (acc >= 1e3 / 60) {
+        step2();
+        acc -= 1e3 / 60;
+      }
+      draw2();
+    } else acc = 0;
+    requestAnimationFrame(loop2);
+  };
+  var svgSprite = svgSprite2, render = render2, cab = cab2, dots = dots2, go = go2, toggleFav = toggleFav2, route = route2, size = size2, buildBg = buildBg2, drawGrid = drawGrid2, map = map2, outlineMap = outlineMap2, majed = majed2, tamr = tamr2, boom = boom2, pop = pop2, add = add2, spawn = spawn2, hit = hit2, kill = kill2, step = step2, draw = draw2, loop = loop2;
+  const STR = {
+    ar: {
+      nGames: "الألعاب",
+      nNew: "الجديد",
+      nHow: "كيف تلعب",
+      playNow: "العب الآن",
+      pill: (n) => (n === 1 ? "لعبة واحدة متاحة" : n === 2 ? "لعبتين متاحة" : n + " ألعاب متاحة") + " الآن · والمزيد في الطريق",
+      tapHint: "اضغط على الأعداء!",
+      h1: "الكلاسيكيات اللي تحبها… <span>بنكهة سعودية</span>",
+      lead: "آركيدي صالة ألعاب على الإنترنت: ألعاب ريترو مستوحاة من أساطير الثمانينات والتسعينات، بشخصيات وأماكن من عندنا. بدون تحميل وبدون تسجيل، افتح والعب.",
+      pickGame: "اختر لعبتك",
+      tryNew: "جرّب الجديد: ",
+      f1: "مجاناً",
+      f1s: "كل الألعاب",
+      f2: "بدون تحميل",
+      f2s: "تشتغل في المتصفح",
+      f3: "جوال وكمبيوتر",
+      f3s: "لمس أو كيبورد",
+      playX: "العب ",
+      libT: "مكتبة الألعاب",
+      all: "الكل",
+      platformer: "منصات",
+      maze: "متاهة",
+      speed: "سرعة",
+      action: "أكشن",
+      live: "العب",
+      soon: "قريباً",
+      isNew: "جديد",
+      soonB: "قريباً",
+      empty: "ولا لعبة هنا للحين، ترقبوا!",
+      fav: "المفضلة",
+      favT: "مفضلتي",
+      nFav: "المفضلة",
+      favEmpty: "ما عندك ألعاب مفضلة للحين. اضغط القلب فوق أي لعبة عشان تضيفها هنا.",
+      favAdd: "أضف للمفضلة",
+      favDel: "شيل من المفضلة",
+      yourBest: "أفضل نتيجة لك:",
+      howT: "ثلاث خطوات وتبدأ",
+      s1: "اختر لعبتك",
+      s1p: "كل لعبة مستوحاة من كلاسيكية أسطورية، بس الأبطال من عندنا.",
+      s2: "العب فوراً",
+      s2p: "على الجوال أو الكمبيوتر، ما تحتاج تحمّل شي ولا تسجّل.",
+      s3: "اكسر الرقم",
+      s3p: "نتيجتك تنحفظ، ارجع وحاول تتفوق على نفسك.",
+      foot: "ألعاب مستوحاة من الكلاسيكيات، بشخصيات أصلية من السعودية."
+    },
+    en: {
+      nGames: "Games",
+      nNew: "New",
+      nHow: "How to play",
+      playNow: "Play now",
+      pill: (n) => n + (n === 1 ? " game" : " games") + " live · more on the way",
+      tapHint: "Tap the bad guys!",
+      h1: "The classics you love, <span>Saudi style</span>",
+      lead: "Arcadee is an online arcade of retro games inspired by the legends of the 80s and 90s, starring characters and places from home. No download, no sign-up. Open and play.",
+      pickGame: "Pick a game",
+      tryNew: "Try the newest: ",
+      f1: "Free",
+      f1s: "Every game",
+      f2: "No download",
+      f2s: "Runs in your browser",
+      f3: "Phone & PC",
+      f3s: "Touch or keyboard",
+      playX: "Play ",
+      libT: "Game library",
+      all: "All",
+      platformer: "Platformer",
+      maze: "Maze",
+      speed: "Speed",
+      action: "Action",
+      live: "Play",
+      soon: "Soon",
+      isNew: "New",
+      soonB: "Coming soon",
+      empty: "Nothing here yet. Stay tuned!",
+      fav: "Favorites",
+      favT: "My favorites",
+      nFav: "Favorites",
+      favEmpty: "No favorites yet. Tap the heart on any game to add it here.",
+      favAdd: "Add to favorites",
+      favDel: "Remove from favorites",
+      yourBest: "Your best score:",
+      howT: "Three steps to play",
+      s1: "Pick a game",
+      s1p: "Each one is inspired by a legendary classic, with heroes from home.",
+      s2: "Play instantly",
+      s2p: "On your phone or PC. Nothing to download, no account needed.",
+      s3: "Beat your best",
+      s3p: "Your score is saved. Come back and top it.",
+      foot: "Games inspired by the classics, with original Saudi characters."
+    }
+  };
+  const GAMES = [
+    {
+      id: "super-majed",
+      status: "live",
+      genre: "platformer",
+      src: "games/super-majed/index.html",
+      img: "/img/super-majed.jpg",
+      best: "sm_best",
+      ar: { n: "سوبر ماجد", d: "مغامرة منصات في ١١ مدينة سعودية من جدة إلى العلا. اجمع التمر واشرب القهوة وصل البيت." },
+      en: { n: "Super Majed", d: "A platform adventure through 11 Saudi cities, from Jeddah to AlUla. Grab dates, sip gahwa, get home." },
+      en_n: "SUPER MAJED",
+      full: { ar: "سوبر ماجد: من جدة إلى العلا", en: "Super Majed: From Jeddah to AlUla" },
+      feat: { ar: ["١١ مرحلة في ١١ مدينة من جدة لينبع والمدينة والطائف وأبها والرياض والدرعية والشرقية والجبيل والربع الخالي، والختام في العلا", "اشرب القهوة من الدلّة وتحوّل لسوبر ماجد بالبشت", "اجمع التمر ونط على العقارب والضبّان", "موسيقى ريترو على مقام الحجاز"], en: ["11 stages across 11 places: Jeddah, Yanbu, Madinah, Taif, Abha, Riyadh, Diriyah, the Eastern Province, Jubail, the Empty Quarter and an AlUla finale", "Drink gahwa from the dallah to become Super Majed in a bisht", "Collect dates and stomp scorpions and desert lizards", "Retro chiptune in maqam Hijaz"] }
+    },
+    {
+      id: "tamr-man",
+      status: "live",
+      genre: "maze",
+      src: "games/tamr-man/index.html",
+      img: "/img/balla.jpg",
+      best: "tm_best",
+      ar: { n: "بلّاع", d: "بلّاع تمرة رطبة جوعانة تاكل حبات الهيل في متاهات ١١ مدينة وتهرب من العقرب والثعبان والبعوضة والضب. اشرب القهوة وانقلب عليهم!" },
+      en: { n: "Balla'", d: "Balla', a hungry rutab date, munches cardamom through mazes in 11 cities, dodging a scorpion, a snake, a mosquito and a dhab lizard. Sip gahwa and turn the tables!" },
+      en_n: "BALLA'",
+      full: { ar: "بلّاع: مطاردة في المملكة", en: "Balla': Chase Across the Kingdom" },
+      feat: { ar: ["١١ مرحلة في ١١ مدينة: من طين الدرعية ونخيل المدينة ورواشين جدة لين أنابيب الجبيل وسراب الربع الخالي", "كُل حبات الهيل واهرب من العقرب والثعبان والبعوضة والضب", "فنجال القهوة يقلب الطاولة: كُلهم وخذ نقاط مضاعفة", "كليجا تطلع مرتين بكل مرحلة، وكل مرحلة أسرع"], en: ["11 stages in 11 places: from Diriyah mud walls, Madinah palms and Jeddah roshans to Jubail pipelines and an Empty Quarter mirage", "Eat the cardamom and dodge the scorpion, snake, mosquito and dhab", "A finjan of gahwa turns the tables: eat them for double points", "Kleija bonus twice a level, and every level gets faster"] }
+    },
+    {
+      id: "midfaji",
+      status: "live",
+      genre: "action",
+      src: "games/midfaji/index.html",
+      img: "/img/king-alnadheem.jpg",
+      best: "at_best",
+      ar: { n: "مدفعجي", d: "فرقعة في البلد: حط الطراطيع وكسّر جدران الطوب والبُسط، اجمع الهدايا وخلّص على الحشرات قبل لا توصل الباب الحجازي." },
+      en: { n: "Midfa'ji", d: "A blast through Al-Balad: drop firecrackers, smash brick walls and carpet bales, grab the goodies and clear the pests before you reach the carved door." },
+      en_n: "MIDFA'JI",
+      full: { ar: "مدفعجي: فرقعة في البلد", en: "Midfa'ji: Blast through Al-Balad" },
+      feat: { ar: ["١١ مرحلة في ١١ مدينة وكل وحدة أصعب: من ضباب أبها وشاطئ ينبع ونخيل المدينة وورد الطائف، لين الختام بالدرعية ليلة العيد", "جدران طوب وبُسط سدو وزروع نخل تنكسر وتخبي هدايا: طراطيع، مدى، وسرعة", "العقرب والضب والثعبان والبعوضة (البعوضة تطير فوق الجدران!)", "خلّص على الكل وبعدها الباب الحجازي ينفتح، وكل مرحلة أصعب"], en: ["11 stages in 11 places, each a step harder: from foggy Abha, Yanbu beach, Madinah palms and Taif roses to a Diriyah Eid-night finale", "Brick walls, Sadu carpet bales and palm planters break open to hide goodies: firecrackers, range and speed", "Scorpions, dhabs, snakes and mosquitoes (mosquitoes fly over walls!)", "Clear them all to open the carved Hijazi door, and every level gets tougher"] }
+    },
+    {
+      id: "gird-altaif",
+      status: "live",
+      genre: "platformer",
+      src: "games/gird-altaif/index.html",
+      img: "/img/gird-altaif.jpg",
+      best: "ba_best",
+      ar: { n: "قرد الطائف", d: "القرد سرق سلة ورد الطائف وطلع فوق! اطلع السلالم ونط فوق الحبحب اللي يدحرجه عليك." },
+      en: { n: "Gird Al-Taif", d: "A cheeky Taif monkey stole Majed's basket of roses and climbed to the top! Climb the ladders and jump the watermelons he rolls at you." },
+      en_n: "GIRD AL-TAIF",
+      full: { ar: "قرد الطائف: مغامرة جبال الهدا", en: "Gird Al-Taif: An Al-Hada Climb" },
+      feat: { ar: ["جبال الهدا بالطائف: الطريق المتعرج والتلفريك وحقول الورد", "اطلع السلالم بين الجسور الوردية ونط فوق الحبحب المتدحرج", "خذ المشعاب وكسّر الحبحب لمدة قصيرة", "رجّع سلة الورد من القرد، وكل مرحلة يرمي أسرع"], en: ["Taif's Al-Hada mountains: the winding road, the cable car and rose fields", "Climb ladders between rose-pink beams and jump the rolling watermelons", "Grab the mish'ab cane to smash watermelons for a few seconds", "Win back the rose basket, and the monkey throws faster every level"] }
+    },
+    {
+      id: "karak-man",
+      status: "live",
+      genre: "speed",
+      src: "games/karak-man/index.html",
+      img: "/img/midfaji.jpg",
+      best: "km_best",
+      ar: { n: "كرك مان", d: "بطل الرياض الخارق وطاقته من الكرك! اركض في الشارع، غيّر المسار، نط وانزلق، واجمع أكواب الكرك." },
+      en: { n: "Karak Man", d: "Riyadh's karak-powered superhero! Race up the street, switch lanes, jump and slide, and grab every cup of karak." },
+      en_n: "KARAK MAN",
+      full: { ar: "كرك مان: بطل الرياض الخارق", en: "Karak Man: Riyadh's Karak-Powered Hero" },
+      feat: { ar: ["جري بلا نهاية في شارع بالرياض وأبراجها في الأفق", "بطل بشماغ وثوب وعباءة لون الكرك", "غيّر المسار ونط فوق المطبات وانزلق تحت لوحات التحويلة، وانتبه للسيارات والقطاوة والجمل", "ترمس الكرك الذهبي يخليك ما تنصاد، والسرعة تزيد كل ما ركضت"], en: ["An endless run up a Riyadh street with the skyline ahead", "A hero in a shemagh, thobe and karak-coloured cape", "Switch lanes, jump bumps, slide under detour signs, and dodge cars, cats and camels", "The golden karak thermos makes you unstoppable, and the pace keeps rising"] }
+    },
+    {
+      id: "sayahid-rider",
+      status: "live",
+      genre: "action",
+      src: "games/sayahid-rider/index.html",
+      img: "/img/karak-man.jpg",
+      best: "hj_best",
+      ar: { n: "فارس الصياهد", d: "عروض مهرجان الإبل: اركب ذلولك، نط من خلال الحلقات، تفادى المشبات، ووصّل لخط النهاية قدام الجماهير." },
+      en: { n: "Sayahid Rider", d: "Camel festival stunts: ride your camel through the hoops, clear the fire bowls and reach the finish line in front of the crowd." },
+      en_n: "SAYAHID RIDER",
+      full: { ar: "فارس الصياهد: عروض مهرجان الإبل", en: "Sayahid Rider: Camel Festival Stunts" },
+      feat: { ar: ["مهرجان إبل فيه بيوت شعر ومدرجات جماهير تشجّع", "ذلول مزيّنة بالشداد والشراريب، وهجّان بشماغ وثوب", "نط من خلال الحلقات، والحلقات الصغيرة فيها صرّة فلوس", "١٠٠ متر لكل شوط مع نقاط تفتيش، وكل شوط أسرع"], en: ["A camel festival with goat-hair tents and a cheering grandstand", "A decorated camel with a tasselled saddle, ridden by a hajjan in shemagh and thobe", "Jump through hoops, and the small ones carry money pouches", "100 m per lap with checkpoints, and every lap gets faster"] }
+    },
+    {
+      id: "jarbou",
+      status: "live",
+      genre: "speed",
+      src: "games/jarbou/index.html",
+      img: "/img/jarbou.jpg",
+      best: "jb_best",
+      ar: { n: "جربوع", d: "أسرع جربوع في الصحراء! اركض فوق الكثبان والمنحدرات عند حافة العالم، اجمع البذور الذهبية ووصل لجحرك." },
+      en: { n: "Jarbou'", d: "The fastest jerboa in the desert! Race over dunes and ramps at the Edge of the World, grab golden seeds and reach your burrow." },
+      en_n: "JARBOU'",
+      full: { ar: "جربوع: سرعة حافة العالم", en: "Jarbou': Speed at the Edge of the World" },
+      feat: { ar: ["جري بزخم حقيقي فوق كثبان ومنحدرات طويق: النزلة تسرّعك والطلعة تبطّئك", "حلقات دائرية كاملة: تدور فيها لو سرعتك كافية، وتطيح لو بطيء", "البذور مرصوصة على مسار الجري والنط الطبيعي: لو انضربت تتبعثر، وكل ١٠٠ بذرة روح زيادة", "تكوّر وانت تركض، أو اشحن انطلاقة دوّارة وانت واقف، واكتسح العقارب والخنافس والثعابين"], en: ["Momentum running over Tuwaiq dunes and ramps: downhill speeds you up, uphill slows you down", "Full 360° loops: make it round with enough speed, or fall off if you are too slow", "Seeds are laid along the natural running and jumping lines: a hit scatters them, and every 100 is an extra life", "Roll while running or charge a spin launch from standing to plough through scorpions, beetles and snakes"] }
+    },
+    {
+      id: "king-alnadheem",
+      status: "live",
+      genre: "speed",
+      src: "games/king-alnadheem/index.html",
+      img: "/img/sayahid-rider.jpg",
+      best: "sr_best",
+      ar: { n: "كنج النظيم", d: "سافر بالجيب من الرياض لجدة: تفادى السيارات والوانيتات والوايتات والجمال، وعبّي بنزين من الوانيت الأخضر." },
+      en: { n: "King Al-Nadheem", d: "Drive the family SUV from Riyadh to Jeddah: dodge sedans, pickups, water tankers and camels, and refuel from the green fuel pickup." },
+      en_n: "KING AL-NADHEEM",
+      full: { ar: "كنج النظيم: من الرياض إلى جدة", en: "King Al-Nadheem: Riyadh to Jeddah" },
+      feat: { ar: ["٤ مراحل: طريق الرياض، الطريق الصحراوي، عقبة الطائف، كورنيش جدة", "سيارات عادية، وانيتات تقطع عليك، وايتات بطيئة، متسابقين، وجمال تقطع الطريق", "البنزين ينقص: صدّم وانيت البنزين الأخضر وعبّي، والمكافأة تتضاعف", "سرعتين (عادي وتيربو) وفرامل، وانتبه للمطبات ولا تطلع من الطريق"], en: ["4 stages: Riyadh Road, Desert Highway, Taif Descent, Jeddah Corniche", "Sedans, pickups that cut you off, slow water tankers, racers and camels crossing", "Fuel runs down: bump the green fuel pickup to refill, with doubling bonuses", "Two gears (normal and turbo) plus brakes, so watch the speed bumps and stay on the road"] }
+    },
+    {
+      id: "scrap-war",
+      status: "live",
+      genre: "action",
+      src: "games/scrap-war/index.html",
+      img: "/img/scrap-war.jpg",
+      best: "sw_best",
+      ar: { n: "حرب الخردة", d: "جيش روبوتات الخردة احتل القرية النجدية وربط الشيّاب. ارمِ وانط وارمِ القنابل، واركب الوانيت المدرع." },
+      en: { n: "Scrap War", d: "An army of junk robots has seized a Najdi village and tied up the elders. Shoot, jump, throw grenades and ride the armored pickup." },
+      en_n: "SCRAP WAR",
+      full: { ar: "حرب الخردة: فزعة للقرية", en: "Scrap War: Save the Village" },
+      feat: {
+        ar: ["تصويب بثمان اتجاهات، وخنجر عن قرب، وقنابل يدوية", "فك الشيّاب يعطونك رشاش ثقيل وبندقية رش وقنابل وتمر", "اركب الوانيت المدرع بمدفعه في نص المعركة", "روبوتات خردة ودرونات ومدافع على السطوح، ودبابة خردة عملاقة بالنهاية"],
+        en: ["8-way aiming, close-range knife and hand grenades", "Free the elders for a heavy machine gun, spread gun, grenades and dates", "Jump into the armored pickup and its cannon mid-battle", "Junk robots, drones, rooftop turrets and a giant scrap tank boss"]
+      }
+    },
+    {
+      id: "saqr-x",
+      status: "soon",
+      genre: "action",
+      sprite: "falcon",
+      bg: "linear-gradient(#6b2bd9,#20d8f5)",
+      ar: { n: "صقر-X", d: "صقر آلي في مدينة المستقبل، يهزم الزعماء وياخذ قواهم." },
+      en: { n: "Saqr-X", d: "A robot falcon in a city of the future beats bosses and takes their powers." },
+      en_n: "SAQR-X"
+    }
+  ];
+  const SPR = {
+    logo: { map: ["............", "....kkkk....", "...kkkkkk...", "...kwkkkk...", "...kkkkkk...", "....kkkk....", ".....kk.....", ".....kk.....", ".kkkkkkkkkk.", ".kRkkYkkGkk.", ".kkkkkkkkkk.", "............"], pal: { k: "#2a0f4f", w: "#fff", R: "#ff3fa4", Y: "#ffd400", G: "#3dff7a" }, bg: "#ffd400" },
+    jerboa: { map: ["........ee..", ".......eee..", "......jjjj..", "......jjdjj.", ".....jjjjjj.", "....jjjjjj..", "...jjjjjj...", "..jjjjjjj...", ".j...jj.....", "j....j.j....", "j...jj.jj...", ".jj........."], pal: { j: "#f3d7a0", e: "#e0a070", d: "#1a1010" } },
+    falcon: { map: ["....ffff....", "...ffffff...", "...ffrrff...", "..ffffffgg..", "ff.ffffff.ff", "fff.ffff.fff", "ffff.ff.ffff", ".fff.ff.fff.", "....ffff....", "....f..f....", "...gg..gg...", "............"], pal: { f: "#cfe6ff", r: "#ff3fa4", g: "#ffd400" } },
+    scorp: { map: ["..yy......", ".y..y.....", ".r..y.....", "....y...yy", "...yyyyy.y", "..yyyyyyyy", "..ydydyyk.", "..yyyyyyy.", ".y.y.y.y..", "y.y.y.y..."], pal: { y: "#f2c230", d: "#b8861a", r: "#e8333a", k: "#111" } },
+    snake: { map: ["......ggg.", ".....gkggr", ".....gg...", "......gg..", "..gggggg..", ".gg.......", ".glglglgg.", "........gg", ".gggggggg.", "gg........"], pal: { g: "#3fbf7f", l: "#a8f0c8", k: "#111", r: "#ff4a5a" } },
+    mosq: { map: ["..aa.aa...", "..aaaaa...", "...aaa....", "bwbwbwbbp.", "bwbwbbbb.p", "..k.k.k...", ".k..k..k..", "k...k...k.", "..........", ".........."], pal: { a: "#bfe8ff", b: "#c8ccd8", w: "#ffffff", k: "#9aa2bb", p: "#ff8a8a" } },
+    dhab: { map: ["..........", "..o....o..", "..oo..oo..", "...oooooo.", "ododooooko", "...ooooooo", "..oo..oo..", "..o....o..", "..........", ".........."], pal: { o: "#e8743a", d: "#a8481a", k: "#111" } }
+  };
+  const LOGO = { vb: "6 10 288 300", inner: '<g transform="translate(0 0) scale(1)" stroke="#2A0F4F" stroke-width="10" stroke-linejoin="round"> <path d="M58 18 H242 L260 44 V82 H286 V274 H264 L248 302 H52 L36 274 H14 V82 H40 V44 Z" fill="#FFD400"/> <path d="M56 88 H244 V224 H56 Z" fill="#2A0F4F" stroke="none"/> <path d="M70 188 A80 80 0 0 1 230 188 Z" fill="#FF3FA4" stroke="none"/> <path d="M70 162 H230 M80 180 H220" stroke="#FFD400" stroke-width="9" fill="none"/> <path d="M56 199 H244" stroke="#20D8F5" stroke-width="8" fill="none"/> <path d="M85 122 L85 150 M110 122 L110 150 M135 122 L135 150 M160 122 L160 150 M185 122 L185 150 M210 122 L210 150" stroke="#20D8F5" stroke-width="5"/> <path d="M56 236 H244 L260 274 H40 Z" fill="#2A0F4F" stroke="none"/> <circle cx="102" cy="253" r="12" fill="#FF3FA4" stroke="#FF3FA4" stroke-width="4"/> <circle cx="158" cy="253" r="12" fill="#FFD400" stroke="#FFD400" stroke-width="4"/> <circle cx="214" cy="253" r="12" fill="#3DFF7A" stroke="#3DFF7A" stroke-width="4"/> <path d="M28 64 H14 M286 64 H272" stroke="#20D8F5" stroke-width="8"/> </g>' };
+  document.querySelectorAll("svg.logo").forEach((el) => {
+    el.setAttribute("viewBox", LOGO.vb);
+    el.innerHTML = LOGO.inner;
+  });
+  let lang = "ar";
+  try {
+    lang = localStorage.getItem("arcadee_lang") || "ar";
+  } catch (e) {
   }
-  actors=actors.filter(a=>!a.dead);
-  for(const f of fx){f.l--;if(f.t==="p"){f.x+=f.vx;f.y+=f.vy;f.vy+=.08}else if(f.t==="ring")f.r+=1.1}
-  fx=fx.filter(f=>f.l>0);for(const p of pops){p.l--;p.y-=.35}pops=pops.filter(p=>p.l>0);
+  let filter = "all";
+  let favs = [];
+  try {
+    favs = JSON.parse(localStorage.getItem("arcadee_favs") || "[]").filter((id) => typeof id === "string");
+  } catch (e) {
+    favs = [];
+  }
+  const saveFavs = () => {
+    try {
+      localStorage.setItem("arcadee_favs", JSON.stringify(favs));
+    } catch (e) {
+    }
+  };
+  const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.2 0 3.6 1.2 4.3 2.4.7-1.2 2.1-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>';
+  const favBtn = (g) => {
+    const on = favs.includes(g.id);
+    return `<button class="fav" data-fav="${g.id}" aria-pressed="${on}" aria-label="${esc(STR[lang][on ? "favDel" : "favAdd"] + ": " + g[lang].n)}">${HEART}</button>`;
+  };
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c2) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c2]);
+  const liveList = () => GAMES.filter((g) => g.status === "live");
+  let ci = 0, cabT = null, idle = 0;
+  const reel = $("reel");
+  reel.addEventListener("scroll", () => {
+    const i = Math.round(reel.scrollLeft / Math.max(1, reel.clientWidth));
+    if (i !== ci) {
+      ci = i;
+      dots2(liveList().length);
+    }
+  }, { passive: true });
+  ["pointerdown", "wheel", "touchstart"].forEach((ev) => reel.addEventListener(ev, () => idle = Date.now(), { passive: true }));
+  $("prev").addEventListener("click", () => go2(ci - 1, true));
+  $("next").addEventListener("click", () => go2(ci + 1, true));
+  $("cabDots").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (b) go2(+b.dataset.i, true);
+  });
+  addEventListener("resize", () => {
+    reel.scrollLeft = ci * reel.clientWidth;
+  });
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".fav");
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    toggleFav2(b.dataset.fav, b);
+  });
+  $("navFav").addEventListener("click", () => {
+    filter = "fav";
+    render2();
+  });
+  $("chips").addEventListener("click", (e) => {
+    const b = e.target.closest(".chip2");
+    if (!b) return;
+    filter = b.dataset.g;
+    render2();
+  });
+  $("lang").addEventListener("click", () => {
+    lang = lang === "ar" ? "en" : "ar";
+    try {
+      localStorage.setItem("arcadee_lang", lang);
+    } catch (e) {
+    }
+    render2();
+  });
+  const player = $("player"), frame = $("frame");
+  $("close").addEventListener("click", () => {
+    if (location.hash) history.pushState("", document.title, location.pathname + location.search);
+    route2();
+  });
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !player.hidden) $("close").click();
+  });
+  addEventListener("hashchange", route2);
+  render2();
+  route2();
+  setInterval(() => {
+    if (player.hidden && Date.now() - idle > 6e3) go2(ci + 1, false);
+  }, 4e3);
+  const cv = $("stage"), c = cv.getContext("2d");
+  let SH = 150, FY = SH - 9;
+  let SW = 320, bg = null, scroll = 0, F = 0, zaps = 0, actors = [], fx = [], pops = [], nextSpawn = 20, shake = 0;
+  const RND = (a, b) => a + Math.random() * (b - a);
+  const ENEMY = /* @__PURE__ */ new Set(["scorp", "snake", "mosq", "dhab"]);
+  cv.addEventListener("pointerdown", (e) => {
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * SW / r.width, y = (e.clientY - r.top) * SH / r.height;
+    let tgt = null, bd = 1e9;
+    for (const a of actors) {
+      if (a.dead || !ENEMY.has(a.k)) continue;
+      const d = Math.hypot(a.x + 5 - x, a.y + 5 - y);
+      if (d < 14 && d < bd) {
+        bd = d;
+        tgt = a;
+      }
+    }
+    if (tgt) {
+      kill2(tgt, "big");
+      zaps++;
+      $("zaps").textContent = zaps;
+      pop2(tgt.x, tgt.y - 6, "ZAP!", "#ffd400");
+    } else {
+      add2({ k: "bolt", x: x + RND(-30, 30), y: -4, vx: 0, vy: 0, l: 1 });
+      boom2(x, Math.min(y, FY - 4), false);
+      for (const a of actors) if (!a.dead && ENEMY.has(a.k) && Math.hypot(a.x + 5 - x, a.y + 5 - y) < 22) {
+        kill2(a);
+        zaps++;
+        $("zaps").textContent = zaps;
+      }
+    }
+    for (const m of actors) if (m.k === "majed" && m.on) {
+      m.vy = -3.3;
+      m.on = false;
+    }
+  });
+  let vis = true;
+  try {
+    new IntersectionObserver((es) => {
+      vis = es[0].isIntersecting;
+    }).observe(cv);
+  } catch (e) {
+  }
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const stageRO = new ResizeObserver(size2);
+  stageRO.observe(cv);
+  size2();
+  for (let i = 0; i < 4; i++) spawn2();
+  for (let i = 0; i < 160; i++) step2();
+  let last = performance.now(), acc = 0;
+  draw2();
+  requestAnimationFrame(loop2);
 }
-function draw(){
-  c.save();if(shake>0)c.translate(Math.round(RND(-shake,shake)/2),Math.round(RND(-shake,shake)/2));
-  c.drawImage(bg,0,0);drawGrid();
-  const sorted=actors.slice().sort((p,q)=>(p.k==="pod"?-1:0)-(q.k==="pod"?-1:0));
-  for(const a of sorted){
-    switch(a.k){
-      case"majed":majed(a.x,a.y,a.big,1,Math.floor(F/6)%4,!a.on);break;
-      case"tamr":tamr(a.x,a.y,-1,.15+Math.abs(Math.sin(F/4))*.7,a.pow&&(F>>3)&1);break;
-      case"pod":c.fillStyle="#2a0f4f";c.fillRect(a.x-2,a.y-1,5,7);c.fillStyle="#9fc25e";c.fillRect(a.x-1,a.y,3,5);c.fillStyle="#d6eba4";c.fillRect(a.x-1,a.y+1,1,2);break;
-      case"falcon":outlineMap("falcon",a.x,a.y+((F>>3)&1),false);break;
-      case"bolt":c.fillStyle="#fff";c.fillRect(a.x-1,a.y-1,3,3);c.fillStyle="#39f3ff";c.fillRect(a.x-a.vx,a.y-a.vy,2,2);c.fillStyle="#ff3fa4";c.fillRect(a.x-a.vx*2,a.y-a.vy*2,1,1);break;
-      case"jerb":outlineMap("jerboa",a.x,a.y,false);break;
-      default:outlineMap(a.k,a.x,a.y+(a.k==="mosq"?0:(F>>3)&1),true);
+(function() {
+  let dbp = null;
+  function caps() {
+    if (!dbp) {
+      const c = window.claude;
+      dbp = c && c.use ? Promise.all([c.use("db"), c.use("user")]).catch(() => [null, null]) : Promise.resolve([null, null]);
+    }
+    return dbp;
+  }
+  const field = (g) => "t_" + String(g).replace(/[^a-z0-9]/gi, "_");
+  async function send(src, game) {
+    const reply = (m) => {
+      try {
+        src.postMessage(Object.assign({ arc: "lb", game }, m), location.origin);
+      } catch (e) {
+      }
+    };
+    const [db, user] = await caps();
+    if (!db) {
+      reply({ ok: false });
+      return;
+    }
+    const f = field(game);
+    try {
+      const uid = user ? await user.id() : null;
+      const q = await db.collection("lb").where(f, ">", 0).orderBy(f).limit(10).get();
+      const rows = q.docs.map((d) => {
+        const v = d.data() || {};
+        return { name: String(v.name || "?").slice(0, 12), ms: +v[f] || 0, me: d.id === uid };
+      }).filter((r) => r.ms > 0);
+      let can = null;
+      try {
+        can = user ? await user.can("data.write") : null;
+      } catch (e) {
+      }
+      reply({ ok: true, rows, canWrite: uid ? can : false });
+    } catch (e) {
+      reply({ ok: false });
     }
   }
-  for(const f of fx){
-    if(f.t==="p"){c.fillStyle=f.c;c.fillRect(Math.round(f.x),Math.round(f.y),f.s,f.s)}
-    else if(f.t==="ring"){c.strokeStyle=f.l>7?"#fff":"#ff3fa4";c.lineWidth=2;c.beginPath();c.arc(f.x,f.y,f.r,0,7);c.stroke();if(f.l>10){c.fillStyle="#fff";c.beginPath();c.arc(f.x,f.y,6-f.r/3,0,7);c.fill()}}
-    else if(f.t==="sq"){c.fillStyle="#2a0f4f";c.fillRect(Math.round(f.x)-1,f.y-1,14,4);c.fillStyle=SPR[f.k].pal[Object.keys(SPR[f.k].pal)[0]];c.fillRect(Math.round(f.x),f.y,12,2)}
-  }
-  c.font="bold 8px monospace";c.textAlign="center";
-  for(const p of pops){c.fillStyle="#2a0f4f";c.fillText(p.t,p.x+6,p.y+1);c.fillText(p.t,p.x+5,p.y);c.fillStyle=p.col;c.fillText(p.t,p.x+5,p.y-1)}
-  c.restore();
-}
-cv.addEventListener("pointerdown",e=>{
-  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*SW/r.width,y=(e.clientY-r.top)*SH/r.height;
-  let tgt=null,bd=1e9;for(const a of actors){if(a.dead||!ENEMY.has(a.k))continue;const d=Math.hypot(a.x+5-x,a.y+5-y);if(d<14&&d<bd){bd=d;tgt=a}}
-  if(tgt){kill(tgt,"big");zaps++;$("zaps").textContent=zaps;pop(tgt.x,tgt.y-6,"ZAP!","#ffd400")}
-  else{add({k:"bolt",x:x+RND(-30,30),y:-4,vx:0,vy:0,l:1});boom(x,Math.min(y,FY-4),false);
-    for(const a of actors)if(!a.dead&&ENEMY.has(a.k)&&Math.hypot(a.x+5-x,a.y+5-y)<22){kill(a);zaps++;$("zaps").textContent=zaps}}
-  for(const m of actors)if(m.k==="majed"&&m.on){m.vy=-3.3;m.on=false}
-});
-let vis=true;try{new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(cv)}catch(e){}
-const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const stageRO=new ResizeObserver(size);stageRO.observe(cv);size();
-for(let i=0;i<4;i++)spawn();for(let i=0;i<160;i++)step();
-let last=performance.now(),acc=0;
-function loop(now){acc+=Math.min(100,now-last);last=now;
-  if(vis&&player.hidden&&!reduce){while(acc>=1000/60){step();acc-=1000/60}draw()}else acc=0;
-  requestAnimationFrame(loop)}
-draw();requestAnimationFrame(loop);
-}
-
-/* leaderboard bridge for the games' speed runs (games post messages, the site talks to the db) */
-(function(){
-  let dbp=null;
-  function caps(){if(!dbp){const c=window.claude;dbp=c&&c.use?Promise.all([c.use("db"),c.use("user")]).catch(()=>[null,null]):Promise.resolve([null,null])}return dbp}
-  const field=g=>"t_"+String(g).replace(/[^a-z0-9]/gi,"_");
-  async function send(src,game){
-    const reply=m=>{try{src.postMessage(Object.assign({arc:"lb",game},m),location.origin)}catch(e){}};
-    const [db,user]=await caps();if(!db){reply({ok:false});return}
-    const f=field(game);
-    try{
-      const uid=user?await user.id():null;
-      const q=await db.collection("lb").where(f,">",0).orderBy(f).limit(10).get();
-      const rows=q.docs.map(d=>{const v=d.data()||{};return{name:String(v.name||"?").slice(0,12),ms:+v[f]||0,me:d.id===uid}}).filter(r=>r.ms>0);
-      let can=null;try{can=user?await user.can("data.write"):null}catch(e){}
-      reply({ok:true,rows,canWrite:uid?can:false});
-    }catch(e){reply({ok:false})}
-  }
-  addEventListener("message",async e=>{
-    if(e.origin!==location.origin||!e.data||!e.source)return;const d=e.data;
-    if(d.arc==="lb_get")send(e.source,d.game);
-    if(d.arc==="lb_put"){
-      const [db,user]=await caps();const uid=user?await user.id():null;
-      const done=ok=>{try{e.source.postMessage({arc:"lb_saved",game:d.game,ok},location.origin)}catch(_){}};
-      if(!db||!uid){done(false);return}
-      const f=field(d.game),ms=Math.round(+d.ms);if(!(ms>0)){done(false);return}
-      try{const ref=db.doc("lb/"+uid);const snap=await ref.get();const body=snap.exists?Object.assign({},snap.data()):{};
-        body.name=String(d.name||"?").slice(0,12);if(!(body[f]>0)||ms<body[f])body[f]=ms;await ref.set(body);done(true)}catch(err){done(false)}
+  addEventListener("message", async (e) => {
+    if (e.origin !== location.origin || !e.data || !e.source) return;
+    const d = e.data;
+    if (d.arc === "lb_get") send(e.source, d.game);
+    if (d.arc === "lb_put") {
+      const [db, user] = await caps();
+      const uid = user ? await user.id() : null;
+      const done = (ok) => {
+        try {
+          e.source.postMessage({ arc: "lb_saved", game: d.game, ok }, location.origin);
+        } catch (_) {
+        }
+      };
+      if (!db || !uid) {
+        done(false);
+        return;
+      }
+      const f = field(d.game), ms = Math.round(+d.ms);
+      if (!(ms > 0)) {
+        done(false);
+        return;
+      }
+      try {
+        const ref = db.doc("lb/" + uid);
+        const snap = await ref.get();
+        const body = snap.exists ? Object.assign({}, snap.data()) : {};
+        body.name = String(d.name || "?").slice(0, 12);
+        if (!(body[f] > 0) || ms < body[f]) body[f] = ms;
+        await ref.set(body);
+        done(true);
+      } catch (err) {
+        done(false);
+      }
     }
   });
 })();
-
-/* full screen for the game: real full screen where the browser allows it, otherwise hide the bar and give the game the whole page */
-(function(){const P=()=>document.getElementById("player"),F=()=>document.getElementById("frame");
-  const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
-  addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.arc!=="fs")return;const p=P();if(!p)return;p.classList.toggle("imm",!!e.data.on);
-    if(e.data.on){try{const req=p.requestFullscreen||p.webkitRequestFullscreen;if(req){const r=req.call(p,{navigationUI:"hide"});if(r&&r.then)r.then(()=>{try{screen.orientation.lock("landscape").catch(()=>{})}catch(_){}}).catch(()=>{})}}catch(_){}}
-    else if(fsOn()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(_){}}});
-  ["fullscreenchange","webkitfullscreenchange"].forEach(ev=>document.addEventListener(ev,()=>{if(!fsOn()){const p=P();if(p&&p.classList.contains("imm")){p.classList.remove("imm");try{F().contentWindow.postMessage({arc:"fsState",on:false},location.origin)}catch(_){}}}}));
-  const close=document.getElementById("close");if(close)close.addEventListener("click",()=>{const p=P();if(p)p.classList.remove("imm");if(fsOn()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(_){}}});})();
+(function() {
+  const P = () => document.getElementById("player"), F = () => document.getElementById("frame");
+  const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  addEventListener("message", (e) => {
+    if (e.origin !== location.origin || !e.data || e.data.arc !== "fs") return;
+    const p = P();
+    if (!p) return;
+    p.classList.toggle("imm", !!e.data.on);
+    if (e.data.on) {
+      try {
+        const req = p.requestFullscreen || p.webkitRequestFullscreen;
+        if (req) {
+          const r = req.call(p, { navigationUI: "hide" });
+          if (r && r.then) r.then(() => {
+            try {
+              screen.orientation.lock("landscape").catch(() => {
+              });
+            } catch (_) {
+            }
+          }).catch(() => {
+          });
+        }
+      } catch (_) {
+      }
+    } else if (fsOn()) {
+      try {
+        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } catch (_) {
+      }
+    }
+  });
+  ["fullscreenchange", "webkitfullscreenchange"].forEach((ev) => document.addEventListener(ev, () => {
+    if (!fsOn()) {
+      const p = P();
+      if (p && p.classList.contains("imm")) {
+        p.classList.remove("imm");
+        try {
+          F().contentWindow.postMessage({ arc: "fsState", on: false }, location.origin);
+        } catch (_) {
+        }
+      }
+    }
+  }));
+  const close = document.getElementById("close");
+  if (close) close.addEventListener("click", () => {
+    const p = P();
+    if (p) p.classList.remove("imm");
+    if (fsOn()) {
+      try {
+        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } catch (_) {
+      }
+    }
+  });
+})();
 </script>
 </body>
 </html>
