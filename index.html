@@ -1369,7 +1369,7 @@ footer .wrap{display:flex;gap:18px;align-items:center;justify-content:space-betw
   draw2();
   requestAnimationFrame(loop2);
 }
-const SB_URL = "", SB_KEY = "";
+const SB_URL = "https://fmlopfgelgeldagrvwkl.supabase.co", SB_KEY = "sb_publishable_os2h7PUqg9PZlzPd4q5LuA_wVMuG66f";
 (function() {
   const on = /^https:\/\//.test(SB_URL) && SB_KEY.length > 20;
   const pid = (() => {
@@ -1388,7 +1388,7 @@ const SB_URL = "", SB_KEY = "";
     }
     return v;
   })();
-  const H = { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" };
+  const H = { apikey: SB_KEY, "Content-Type": "application/json" };
   const board = (g) => String(g).toLowerCase().replace(/[^a-z0-9_-]/g, "_").slice(0, 40);
   async function top(game) {
     if (!on) return false;
