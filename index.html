@@ -187,6 +187,22 @@ h2 small{display:inline-block;font:10px var(--px);color:#fff;background:var(--pu
 .feat li:before{content:"";flex:none;width:12px;height:12px;margin-top:7px;background:var(--y);border:2px solid var(--ink)}
 .best{display:inline-flex;align-items:center;gap:10px;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:10px 14px;margin-bottom:22px;font-size:14px;font-weight:700;box-shadow:3px 3px 0 var(--ink)}
 .best b{font:13px var(--px);color:var(--pink)}
+/* daily challenge */
+#daily{background:var(--ink);color:#fff;border-block:4px solid var(--ink)}
+#daily .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,4vw,48px);align-items:center}
+@media(max-width:860px){#daily .wrap{grid-template-columns:minmax(0,1fr)}}
+#daily h2 small{background:var(--pink);color:#fff}
+#daily .dg{font-size:clamp(18px,2.4vw,24px);font-weight:800;margin:14px 0 6px}
+#daily .dst{color:#d9c9ff;margin-bottom:16px}
+#daily .dcount{display:inline-flex;gap:10px;align-items:center;background:#ffffff14;border:2px solid #ffffff33;border-radius:12px;padding:8px 12px;margin-bottom:20px;font-size:14px}
+#daily .dcount b{font:13px var(--px);color:var(--y);direction:ltr}
+.dbox{background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:16px;box-shadow:8px 8px 0 var(--pink);overflow:hidden}
+.dbox img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;image-rendering:pixelated;border-bottom:4px solid var(--ink)}
+.dbox ol{list-style:none;margin:0;padding:14px 16px;display:grid;gap:8px}
+.dbox li{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.dbox li .t{font:12px var(--px);color:var(--pink);direction:ltr}
+.dbox li.me{color:#6b2bd9}
+.dbox .dnone{color:var(--ink2);font-weight:600}
 /* steps */
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 @media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
@@ -249,6 +265,17 @@ footer .wrap{display:flex;gap:18px;align-items:center;justify-content:space-betw
 
 <div class="tick" aria-hidden="true"><div id="tick"></div></div>
 
+<section class="band" id="daily"><div class="wrap">
+  <div>
+    <h2><small>DAILY CHALLENGE</small><br><span data-s="dailyT"></span></h2>
+    <div class="dg" id="dGame"></div>
+    <div class="dst" id="dStage"></div>
+    <div class="dcount"><span data-s="dailyEnds"></span><b id="dCount">--:--:--</b></div><br>
+    <a class="btn y" href="#daily" id="dBtn"></a>
+  </div>
+  <div class="dbox"><img id="dImg" src="" alt=""><ol id="dTop"></ol></div>
+</div></section>
+
 <section class="band" id="favs" hidden><div class="wrap">
   <div class="sh"><h2><small>FAVORITES</small><br><span data-s="favT"></span></h2></div>
   <div class="frow" id="frow"></div>
@@ -297,6 +324,31 @@ footer .wrap{display:flex;gap:18px;align-items:center;justify-content:space-betw
       if (c2 !== ".") r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${s.pal[c2]}"/>`;
     }));
     return { vb: `0 0 ${w} ${h}`, inner: r };
+  }, today2 = function() {
+    const r = new Date(Date.now() + 3 * 36e5), day = Math.floor(r.getTime() / 864e5), key = r.toISOString().slice(0, 10);
+    const pick = DAILY_POOL[(day * 17 % DAILY_POOL.length + DAILY_POOL.length) % DAILY_POOL.length];
+    return { key, board: "daily_" + key, pick, game: GAMES.find((g) => g.id === pick.id), endsIn: 864e5 - r.getTime() % 864e5 };
+  }, renderDaily2 = function() {
+    const S = STR[lang], d = today2();
+    if (!d.game) return;
+    $("dGame").textContent = d.game[lang].n;
+    $("dStage").textContent = S.dailyStage + " " + (d.pick.i + 1) + (lang === "ar" ? " · " + d.pick.n : "");
+    $("dImg").src = d.game.img;
+    $("dImg").alt = d.game[lang].n;
+    $("dBtn").textContent = S.dailyPlay;
+    const ol = $("dTop");
+    ol.innerHTML = "";
+    if (dRows === false) ol.innerHTML = `<li class="dnone">${esc(S.dailyOff)}</li>`;
+    else if (!dRows || !dRows.length) ol.innerHTML = `<li class="dnone">${esc(dRows ? S.dailyNone : "…")}</li>`;
+    else dRows.slice(0, 3).forEach((r, i) => {
+      const li = document.createElement("li");
+      if (r.me) li.className = "me";
+      li.innerHTML = `<span>${["🥇", "🥈", "🥉"][i]} ${esc(r.name)}</span><span class="t">${fmtMs(r.ms)}</span>`;
+      ol.appendChild(li);
+    });
+  }, tickDaily2 = function() {
+    const t = Math.floor(today2().endsIn / 1e3), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t % 60;
+    $("dCount").textContent = [h, m, s].map((v) => String(v).padStart(2, "0")).join(":");
   }, render2 = function() {
     const S = STR[lang];
     document.documentElement.lang = lang;
@@ -331,6 +383,7 @@ footer .wrap{display:flex;gap:18px;align-items:center;justify-content:space-betw
     }
     $("best").textContent = String(bs).padStart(6, "0");
     cab2(LIVE);
+    renderDaily2();
     $("chips").innerHTML = `<button class="chip2 f" data-g="fav" aria-pressed="${filter === "fav"}">♥ ${esc(S.fav)} <b>${favs.length}</b></button>` + ["all", "platformer", "maze", "speed", "action"].map((g) => `<button class="chip2" data-g="${g}" aria-pressed="${g === filter}">${esc(S[g])}</button>`).join("");
     const list = GAMES.filter((g) => filter === "all" || (filter === "fav" ? favs.includes(g.id) : g.genre === filter));
     const FL = favs.map((id) => GAMES.find((g) => g.id === id)).filter(Boolean);
@@ -382,7 +435,14 @@ footer .wrap{display:flex;gap:18px;align-items:center;justify-content:space-betw
       nb.classList.add("pop");
     }
   }, route2 = function() {
-    const id = location.hash.slice(1), g = GAMES.find((x) => x.id === id && x.status === "live");
+    const id = location.hash.slice(1);
+    let g = GAMES.find((x) => x.id === id && x.status === "live"), src = g && g.src, fid = g && g.id;
+    if (id === "daily") {
+      const d = today2();
+      g = d.game;
+      src = g.src + "?daily=" + d.key + "&stage=" + d.pick.i;
+      fid = "daily:" + d.key;
+    }
     if (g) {
       try {
         localStorage.setItem("sm_lang", lang);
@@ -390,9 +450,9 @@ footer .wrap{display:flex;gap:18px;align-items:center;justify-content:space-betw
       } catch (e) {
       }
       $("pName").textContent = g[lang].n;
-      if (frame.dataset.id !== g.id) {
-        frame.src = g.src;
-        frame.dataset.id = g.id;
+      if (frame.dataset.id !== fid) {
+        frame.src = src;
+        frame.dataset.id = fid;
       }
       if (player.hidden) {
         const y = scrollY;
@@ -893,7 +953,7 @@ footer .wrap{display:flex;gap:18px;align-items:center;justify-content:space-betw
     } else acc = 0;
     requestAnimationFrame(loop2);
   };
-  var svgSprite = svgSprite2, render = render2, cab = cab2, dots = dots2, go = go2, toggleFav = toggleFav2, route = route2, size = size2, buildBg = buildBg2, drawGrid = drawGrid2, map = map2, outlineMap = outlineMap2, majed = majed2, tamr = tamr2, boom = boom2, pop = pop2, add = add2, spawn = spawn2, hit = hit2, kill = kill2, step = step2, draw = draw2, loop = loop2;
+  var svgSprite = svgSprite2, today = today2, renderDaily = renderDaily2, tickDaily = tickDaily2, render = render2, cab = cab2, dots = dots2, go = go2, toggleFav = toggleFav2, route = route2, size = size2, buildBg = buildBg2, drawGrid = drawGrid2, map = map2, outlineMap = outlineMap2, majed = majed2, tamr = tamr2, boom = boom2, pop = pop2, add = add2, spawn = spawn2, hit = hit2, kill = kill2, step = step2, draw = draw2, loop = loop2;
   const STR = {
     ar: {
       nGames: "الألعاب",
@@ -931,6 +991,12 @@ footer .wrap{display:flex;gap:18px;align-items:center;justify-content:space-betw
       favAdd: "أضف للمفضلة",
       favDel: "شيل من المفضلة",
       yourBest: "أفضل نتيجة لك:",
+      dailyT: "تحدي اليوم",
+      dailyEnds: "ينتهي بعد",
+      dailyPlay: "▶ العب التحدي",
+      dailyStage: "المرحلة",
+      dailyNone: "ما أحد خلّصه للحين. كن الأول!",
+      dailyOff: "لوحة الصدارة تتجهز قريباً.",
       howT: "ثلاث خطوات وتبدأ",
       s1: "اختر لعبتك",
       s1p: "كل لعبة مستوحاة من كلاسيكية أسطورية، بس الأبطال من عندنا.",
@@ -976,6 +1042,12 @@ footer .wrap{display:flex;gap:18px;align-items:center;justify-content:space-betw
       favAdd: "Add to favorites",
       favDel: "Remove from favorites",
       yourBest: "Your best score:",
+      dailyT: "Today's challenge",
+      dailyEnds: "Ends in",
+      dailyPlay: "▶ Play the challenge",
+      dailyStage: "Stage",
+      dailyNone: "Nobody has cleared it yet. Be the first!",
+      dailyOff: "The leaderboard is coming soon.",
       howT: "Three steps to play",
       s1: "Pick a game",
       s1p: "Each one is inspired by a legendary classic, with heroes from home.",
@@ -1158,6 +1230,31 @@ footer .wrap{display:flex;gap:18px;align-items:center;justify-content:space-betw
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c2) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c2]);
   const liveList = () => GAMES.filter((g) => g.status === "live");
+  const DAILY_POOL = (() => {
+    const P = [], add3 = (id, names) => names.forEach((n, i) => P.push({ id, i, n }));
+    add3("super-majed", ["أزقة الرواشين", "نسيم البحر", "بساتين العجوة", "درب الورد", "سطوح الضباب", "أضواء العاصمة", "غروب الطين", "كورنيش الغروب", "شعلة المصانع", "بحر الرمال", "حرّاس الصخر"]);
+    add3("tamr-man", ["مطاردة الطين", "متاهة النخيل", "دهاليز الرواشين", "متاهة الورد", "ممرات المرجان", "ضباب الجبال", "سهرة الكورنيش", "شوارع الأضواء", "أنابيب المصانع", "ممرات الصخر", "سراب الرمال"]);
+    add3("midfaji", ["فرقعة الضباب", "شرارة الشاطئ", "فرقعة النخيل", "ورد وبارود", "دويّ الصخور", "طراطيع الحارة", "ألعاب الكورنيش", "سماء الأبراج", "شرر المصانع", "عاصفة الرمل", "ليلة العيد"]);
+    add3("king-alnadheem", ["طريق العاصمة", "الطريق الصحراوي", "عقبة الجبل", "كورنيش البحر"]);
+    add3("jarbou", ["الكثبان الذهبية", "منحدرات طويق", "الوادي", "حافة العالم"]);
+    add3("scrap-war", ["مهمة القرية", "هجوم الغروب", "المعركة الأخيرة"]);
+    return P;
+  })();
+  let dRows = null;
+  const fmtMs = (ms) => {
+    ms = Math.max(0, Math.round(ms));
+    const m = Math.floor(ms / 6e4), s = Math.floor(ms / 1e3) % 60, c2 = Math.floor(ms / 10) % 100;
+    return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0") + "." + String(c2).padStart(2, "0");
+  };
+  async function loadDaily() {
+    try {
+      dRows = window.ARC_LB ? await window.ARC_LB.top(today2().board) : false;
+    } catch (e) {
+      dRows = false;
+    }
+    renderDaily2();
+  }
+  window.loadDaily = loadDaily;
   let ci = 0, cabT = null, idle = 0;
   const reel = $("reel");
   reel.addEventListener("scroll", () => {
@@ -1213,6 +1310,10 @@ footer .wrap{display:flex;gap:18px;align-items:center;justify-content:space-betw
   addEventListener("hashchange", route2);
   render2();
   route2();
+  setTimeout(loadDaily, 0);
+  tickDaily2();
+  setInterval(tickDaily2, 1e3);
+  setInterval(loadDaily, 6e4);
   setInterval(() => {
     if (player.hidden && Date.now() - idle > 6e3) go2(ci + 1, false);
   }, 4e3);
@@ -1268,79 +1369,66 @@ footer .wrap{display:flex;gap:18px;align-items:center;justify-content:space-betw
   draw2();
   requestAnimationFrame(loop2);
 }
+const SB_URL = "", SB_KEY = "";
 (function() {
-  let dbp = null;
-  function caps() {
-    if (!dbp) {
-      const c = window.claude;
-      dbp = c && c.use ? Promise.all([c.use("db"), c.use("user")]).catch(() => [null, null]) : Promise.resolve([null, null]);
-    }
-    return dbp;
-  }
-  const field = (g) => "t_" + String(g).replace(/[^a-z0-9]/gi, "_");
-  async function send(src, game) {
-    const reply = (m) => {
-      try {
-        src.postMessage(Object.assign({ arc: "lb", game }, m), location.origin);
-      } catch (e) {
-      }
-    };
-    const [db, user] = await caps();
-    if (!db) {
-      reply({ ok: false });
-      return;
-    }
-    const f = field(game);
+  const on = /^https:\/\//.test(SB_URL) && SB_KEY.length > 20;
+  const pid = (() => {
+    let v = null;
     try {
-      const uid = user ? await user.id() : null;
-      const q = await db.collection("lb").where(f, ">", 0).orderBy(f).limit(10).get();
-      const rows = q.docs.map((d) => {
-        const v = d.data() || {};
-        return { name: String(v.name || "?").slice(0, 12), ms: +v[f] || 0, me: d.id === uid };
-      }).filter((r) => r.ms > 0);
-      let can = null;
+      v = localStorage.getItem("arc_pid");
+    } catch (e) {
+    }
+    if (!v || !/^[0-9a-f-]{36}$/.test(v)) {
+      const h = [...Array(32)].map(() => "0123456789abcdef"[Math.random() * 16 | 0]).join("");
+      v = h.slice(0, 8) + "-" + h.slice(8, 12) + "-4" + h.slice(13, 16) + "-a" + h.slice(17, 20) + "-" + h.slice(20, 32);
       try {
-        can = user ? await user.can("data.write") : null;
+        localStorage.setItem("arc_pid", v);
       } catch (e) {
       }
-      reply({ ok: true, rows, canWrite: uid ? can : false });
-    } catch (e) {
-      reply({ ok: false });
     }
+    return v;
+  })();
+  const H = { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" };
+  const board = (g) => String(g).toLowerCase().replace(/[^a-z0-9_-]/g, "_").slice(0, 40);
+  async function top(game) {
+    if (!on) return false;
+    const r = await fetch(SB_URL + "/rest/v1/best_times?select=name,ms,player&order=ms.asc&limit=10&board=eq." + encodeURIComponent(board(game)), { headers: H });
+    if (!r.ok) throw new Error("lb " + r.status);
+    return (await r.json()).map((x) => ({ name: String(x.name || "?").slice(0, 12), ms: +x.ms || 0, me: x.player === pid }));
   }
+  async function put(game, name, ms) {
+    if (!on) return false;
+    const r = await fetch(SB_URL + "/rest/v1/rpc/submit_score", { method: "POST", headers: H, body: JSON.stringify({ p_board: board(game), p_player: pid, p_name: String(name).slice(0, 12), p_ms: Math.round(ms) }) });
+    return r.ok;
+  }
+  window.ARC_LB = { top, put, on };
   addEventListener("message", async (e) => {
     if (e.origin !== location.origin || !e.data || !e.source) return;
-    const d = e.data;
-    if (d.arc === "lb_get") send(e.source, d.game);
-    if (d.arc === "lb_put") {
-      const [db, user] = await caps();
-      const uid = user ? await user.id() : null;
-      const done = (ok) => {
-        try {
-          e.source.postMessage({ arc: "lb_saved", game: d.game, ok }, location.origin);
-        } catch (_) {
-        }
-      };
-      if (!db || !uid) {
-        done(false);
-        return;
-      }
-      const f = field(d.game), ms = Math.round(+d.ms);
-      if (!(ms > 0)) {
-        done(false);
-        return;
+    const d = e.data, src = e.source;
+    if (d.arc === "lb_get") {
+      let m;
+      try {
+        const rows = await top(d.game);
+        m = rows === false ? { ok: false } : { ok: true, rows, canWrite: true };
+      } catch (err) {
+        m = { ok: false };
       }
       try {
-        const ref = db.doc("lb/" + uid);
-        const snap = await ref.get();
-        const body = snap.exists ? Object.assign({}, snap.data()) : {};
-        body.name = String(d.name || "?").slice(0, 12);
-        if (!(body[f] > 0) || ms < body[f]) body[f] = ms;
-        await ref.set(body);
-        done(true);
-      } catch (err) {
-        done(false);
+        src.postMessage(Object.assign({ arc: "lb", game: d.game }, m), location.origin);
+      } catch (_) {
       }
+    }
+    if (d.arc === "lb_put") {
+      let ok = false;
+      try {
+        ok = +d.ms > 0 && await put(d.game, d.name, +d.ms);
+      } catch (err) {
+      }
+      try {
+        src.postMessage({ arc: "lb_saved", game: d.game, ok }, location.origin);
+      } catch (_) {
+      }
+      if (ok && /^daily_/.test(d.game) && window.loadDaily) window.loadDaily();
     }
   });
 })();
@@ -1400,5 +1488,6 @@ footer .wrap{display:flex;gap:18px;align-items:center;justify-content:space-betw
   });
 })();
 </script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

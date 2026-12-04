@@ -160,6 +160,12 @@
       lbOff: "لوحة الصدارة تشتغل لما تلعب من موقع آركيدي.",
       lbRead: "تقدر تشوف الأرقام، بس التسجيل للأعضاء.",
       time: "الوقت",
+      daily: "تحدي اليوم",
+      dailyNote: "خلّص المرحلة بأسرع وقت. كل محاولة تبدأ من الصفر، وأفضل وقت لك هو اللي ينحسب.",
+      dailyDone: "خلصت التحدي!",
+      dailyLost: "راحت المحاولة!",
+      dailyLostSub: "جرّب مرة ثانية، الوقت يبدأ من الصفر.",
+      tryAgain: "حاول مرة ثانية",
       speedNote: "العب كل المراحل بالترتيب. الخسارة ترجعك للمرحلة ١.",
       close: "إغلاق",
       retry: "أعد المرحلة",
@@ -208,6 +214,12 @@
       lbOff: "The leaderboard works when you play from the Arcadee site.",
       lbRead: "You can see the times; saving is for members.",
       time: "TIME",
+      daily: "Daily challenge",
+      dailyNote: "Clear the stage as fast as you can. Every attempt starts from zero; your best time counts.",
+      dailyDone: "Challenge cleared!",
+      dailyLost: "Attempt lost!",
+      dailyLostSub: "Try again, the clock restarts from zero.",
+      tryAgain: "Try again",
       speedNote: "Play every stage in order. Losing sends you back to stage 1.",
       close: "Close",
       retry: "Retry stage",
@@ -299,6 +311,14 @@ body.arcLand #arcRib.on{position:fixed;top:4px;left:50%;transform:translateX(-50
 body.arcLand #arcBar{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);z-index:60}
 body.arcLand #arcGuide{width:min(640px,80vw)}
 `;
+  const DAILY = (() => {
+    try {
+      const q = new URLSearchParams(location.search), d = q.get("daily");
+      if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) return { key: "daily_" + d, stage: Math.max(0, parseInt(q.get("stage"), 10) || 0) };
+    } catch (e) {
+    }
+    return null;
+  })();
   let cfg = null, mode = null, sel = 0, run = null, LB = { ok: null, rows: [], can: null }, saved = false, begun = false, guideOpen = false, guidePaused = false, isPCv = false;
   const L = () => document.documentElement.lang === "en" ? "en" : "ar";
   const S = () => T[L()];
@@ -313,7 +333,8 @@ body.arcLand #arcGuide{width:min(640px,80vw)}
     const m = Math.floor(ms / 6e4), s = Math.floor(ms / 1e3) % 60, c = Math.floor(ms / 10) % 100;
     return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s + "." + (c < 10 ? "0" : "") + c;
   };
-  const pbKey = () => "arc_pb_" + cfg.id;
+  const lbId = () => DAILY ? DAILY.key : cfg.id;
+  const pbKey = () => "arc_pb_" + lbId();
   const getPB = () => {
     try {
       return +localStorage.getItem(pbKey()) || 0;
@@ -339,7 +360,7 @@ body.arcLand #arcGuide{width:min(640px,80vw)}
   addEventListener("message", (e) => {
     if (e.origin !== location.origin) return;
     const d = e.data;
-    if (!d || !cfg || d.game !== cfg.id) return;
+    if (!d || !cfg || d.game !== lbId()) return;
     if (d.arc === "lb") {
       LB.ok = !!d.ok;
       LB.rows = Array.isArray(d.rows) ? d.rows : [];
@@ -350,12 +371,12 @@ body.arcLand #arcGuide{width:min(640px,80vw)}
     if (d.arc === "lb_saved") {
       saved = !!d.ok;
       renderOvLB();
-      post({ arc: "lb_get", game: cfg.id });
+      post({ arc: "lb_get", game: lbId() });
     }
   });
   function askLB() {
     if (!cfg || !hasStages()) return;
-    post({ arc: "lb_get", game: cfg.id });
+    post({ arc: "lb_get", game: lbId() });
     setTimeout(() => {
       if (LB.ok === null) {
         LB.ok = false;
@@ -598,8 +619,8 @@ body.arcLand #arcGuide{width:min(640px,80vw)}
       cols.append(a, b);
       guide.appendChild(cols);
     }
-    rib.classList.toggle("on", hasStages() && !!mode);
-    rib.classList.toggle("none", !hasStages());
+    rib.classList.toggle("on", hasStages() && !!mode && !DAILY);
+    rib.classList.toggle("none", !hasStages() || !!DAILY);
     ribChips.innerHTML = "";
     if (hasStages()) {
       cfg.stages.forEach((_, i) => ribChips.appendChild(chipBtn(i)));
@@ -653,7 +674,7 @@ body.arcLand #arcGuide{width:min(640px,80vw)}
     }
     const hudIn = cfg.hudEl && cfg.stageEl.contains(cfg.hudEl);
     const hudH = cfg.hudEl && !hudIn ? cfg.hudEl.offsetHeight + 8 : 0;
-    const ribH = hasStages() && !immersive ? Math.max(rib.offsetHeight, 34) + 8 : 0;
+    const ribH = hasStages() && !immersive && !DAILY ? Math.max(rib.offsetHeight, 34) + 8 : 0;
     const barH = immersive ? 0 : (bar.offsetHeight || 44) + 8;
     let padsH = 0, fixH = 0;
     for (const ch of host.children) {
@@ -830,8 +851,40 @@ body.arcLand #arcGuide{width:min(640px,80vw)}
     ovShow(draw, goNow);
   }
   function goNow() {
-    if (mode === "speed") startRun();
+    if (mode === "daily") startDaily();
+    else if (mode === "speed") startRun();
     else startStage(sel);
+  }
+  function showDaily() {
+    toggleGuide(false);
+    if (begun) setPause(true);
+    mode = "daily";
+    sel = Math.min(DAILY.stage, cfg.stages.length - 1);
+    if (run && !run.active) run = null;
+    const draw = () => {
+      const s = S();
+      ov.innerHTML = "";
+      ov.append(el("div", "big", "🏆 " + s.daily), el("div", "sub", s.stage + " " + (sel + 1) + " · " + cfg.stages[sel][L()]), el("div", "arcSmall", s.dailyNote));
+      lbBox = el("div");
+      ov.appendChild(lbBox);
+      renderLB();
+      askLB();
+      const go = el("button", "arcGo", "▶ " + s.go);
+      go.onclick = startDaily;
+      ov.appendChild(go);
+    };
+    draw();
+    ovShow(draw, startDaily);
+  }
+  function startDaily() {
+    mode = "daily";
+    begun = true;
+    run = { t: 0, i: sel, active: true, daily: true };
+    saved = false;
+    hideOv();
+    toggleGuide(false);
+    cfg.start(sel, false);
+    render();
   }
   function startStage(i) {
     mode = "free";
@@ -861,6 +914,10 @@ body.arcLand #arcGuide{width:min(640px,80vw)}
       renderStart();
       return;
     }
+    if (DAILY) {
+      showDaily();
+      return;
+    }
     if (!mode) {
       showModes();
       return;
@@ -871,6 +928,10 @@ body.arcLand #arcGuide{width:min(640px,80vw)}
   function cleared(i) {
     if (!cfg || !hasStages()) return false;
     const n = cfg.stages.length;
+    if (run && run.active && run.daily) {
+      finishRun();
+      return true;
+    }
     if (run && run.active) {
       if (i >= n - 1) {
         finishRun();
@@ -885,6 +946,22 @@ body.arcLand #arcGuide{width:min(640px,80vw)}
     return true;
   }
   function over() {
+    if (run && run.active && run.daily) {
+      run.active = false;
+      const draw = () => {
+        const s = S();
+        ov.innerHTML = "";
+        ov.append(el("div", "big", s.dailyLost), el("div", "sub", s.dailyLostSub), el("div", "arcTime", fmt(run.t)));
+        const r = el("div", "row"), b = el("button", "arcBtn", s.tryAgain);
+        b.onclick = showDaily;
+        r.appendChild(b);
+        ov.appendChild(r);
+      };
+      draw();
+      ovShow(draw, showDaily);
+      renderTime();
+      return true;
+    }
     if (run && run.active) {
       run.active = false;
       const draw = () => {
@@ -935,10 +1012,11 @@ body.arcLand #arcGuide{width:min(640px,80vw)}
       localStorage.setItem(pbKey(), Math.round(ms));
     } catch (e) {
     }
+    const dly = !!run.daily;
     const draw = () => {
       const s = S();
       ov.innerHTML = "";
-      ov.append(el("div", "big", s.runDone), el("div", "arcTime", fmt(ms)));
+      ov.append(el("div", "big", dly ? "🏆 " + s.dailyDone : s.runDone), el("div", "arcTime", fmt(ms)));
       if (nb) ov.appendChild(el("div", null, s.newPB));
       else ov.appendChild(el("div", "arcSmall", s.pb + ": " + fmt(old)));
       ovLB = el("div", "row");
@@ -946,17 +1024,24 @@ body.arcLand #arcGuide{width:min(640px,80vw)}
       lbBox = el("div");
       ov.appendChild(lbBox);
       renderLB();
-      const r = el("div", "row"), b = el("button", "arcBtn", s.newRun);
-      b.onclick = () => showReady(0);
-      const m = el("button", "arcBtn alt", s.change);
-      m.onclick = showModes;
-      r.append(b, m);
+      const r = el("div", "row");
+      if (dly) {
+        const b = el("button", "arcBtn", s.tryAgain);
+        b.onclick = showDaily;
+        r.append(b);
+      } else {
+        const b = el("button", "arcBtn", s.newRun);
+        b.onclick = () => showReady(0);
+        const m = el("button", "arcBtn alt", s.change);
+        m.onclick = showModes;
+        r.append(b, m);
+      }
       ov.appendChild(r);
       renderOvLB();
     };
     ov._ms = ms;
     draw();
-    ovShow(draw, () => showReady(0));
+    ovShow(draw, dly ? showDaily : () => showReady(0));
     render();
     askLB();
   }
@@ -990,7 +1075,7 @@ body.arcLand #arcGuide{width:min(640px,80vw)}
         } catch (e) {
         }
         b.disabled = true;
-        post({ arc: "lb_put", game: cfg.id, name: v, ms: Math.round(ov._ms) });
+        post({ arc: "lb_put", game: lbId(), name: v, ms: Math.round(ov._ms) });
       };
       inp.addEventListener("keydown", (e) => {
         e.stopPropagation();
@@ -1023,7 +1108,10 @@ body.arcLand #arcGuide{width:min(640px,80vw)}
     render();
     layout();
     requestAnimationFrame(tick);
-    if (hasStages()) showModes();
+    if (hasStages()) {
+      if (DAILY) showDaily();
+      else showModes();
+    }
     setTimeout(layout, 300);
   }
   function fit() {
