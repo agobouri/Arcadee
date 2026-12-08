@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة التحكم · آركيدي</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lalezar&family=Press+Start+2P&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--ink:#2a0f4f;--ink2:#5a4a7a;--y:#ffd400;--pink:#ff3fa4;--cy:#20d8f5;--gr:#3dff7a;--lav:#f1e6ff;--bg:#fbf6ff;--px:"Press Start 2P",monospace;--ar:"Lalezar",system-ui}
+*{box-sizing:border-box}
+body{margin:0;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-weight:700;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.y{background:var(--y)}.btn.p{background:var(--pink);color:#fff}.btn.sm{min-height:32px;padding:0 10px;font-size:13px;box-shadow:2px 2px 0 var(--ink)}
+.btn[disabled]{opacity:.5;cursor:default}
+input,select{width:100%;min-height:44px;padding:0 12px;border:2px solid var(--ink);border-radius:12px;background:#fff}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(14px,3vw,28px);background:#fff;border-bottom:4px solid var(--ink);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand img{width:40px;height:40px}
+.brand b{font:26px var(--ar);line-height:1}.brand small{display:block;font:8px var(--px);color:var(--pink);letter-spacing:1px;margin-top:2px}
+.who{font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:10px}
+main{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,32px)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tab{border:2px solid var(--ink);border-radius:999px;padding:8px 16px;background:#fff;font-weight:700;cursor:pointer}
+.tab.on{background:var(--ink);color:#fff}
+.card{background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink);padding:18px;margin-bottom:18px}
+.card h2{font:24px var(--ar);margin:0 0 12px;font-weight:400}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:14px;box-shadow:4px 4px 0 var(--pink)}
+.kpi small{display:block;color:var(--ink2);font-weight:600;font-size:13px}.kpi b{display:block;font:20px var(--px);margin-top:10px;direction:ltr;text-align:right}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:10px;direction:ltr}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.bar i{display:block;width:100%;background:var(--pink);border:2px solid var(--ink);border-radius:6px 6px 0 0;min-height:2px}
+.bar span{font-size:10px;color:var(--ink2)}.bar em{font-style:normal;font-size:11px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;padding:9px 8px;border-bottom:1px solid #e6dcf5;vertical-align:middle}
+th{font-size:12px;color:var(--ink2)}
+td.t{font-family:var(--px);font-size:11px;direction:ltr;text-align:left;white-space:nowrap}
+.muted{color:var(--ink2);font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1;min-width:140px}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;border:2px solid var(--ink)}
+.pill.auto{background:var(--lav)}.pill.man{background:var(--y)}
+.login{max-width:420px;margin:8vh auto}
+.login h1{font:34px var(--ar);margin:0 0 6px;font-weight:400}
+.msg{margin-top:12px;font-weight:600}.msg.err{color:#c4004e}.msg.ok{color:#127a3a}
+.hide{display:none!important}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:50;transition:opacity .3s}
+.scroll{overflow-x:auto}
+code{background:var(--lav);padding:1px 6px;border-radius:6px;direction:ltr;display:inline-block}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/"><img src="/icon-192.png" alt=""><div><b>آركيدي</b><small>ADMIN</small></div></a>
+  <div class="who hide" id="who"><span id="whoEmail"></span><button class="btn sm" id="out">خروج</button></div>
+</header>
+
+<main>
+  <!-- login -->
+  <section class="login hide" id="vLogin">
+    <div class="card">
+      <h1>لوحة التحكم</h1>
+      <p class="muted">سجّل دخولك بالإيميل، وبيوصلك رمز تحقق.</p>
+      <div id="stepEmail">
+        <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="admin@example.com" dir="ltr">
+        <div style="height:12px"></div><button class="btn y" id="send" style="width:100%">أرسل الرمز</button>
+      </div>
+      <div id="stepCode" class="hide">
+        <input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="الرمز" dir="ltr" maxlength="10">
+        <div style="height:12px"></div><button class="btn y" id="verify" style="width:100%">دخول</button>
+        <div style="height:8px"></div><button class="btn sm" id="back">تغيير الإيميل</button>
+      </div>
+      <div class="msg" id="loginMsg"></div>
+    </div>
+  </section>
+
+  <!-- not allowed -->
+  <section class="login hide" id="vDenied"><div class="card"><h1>ما عندك صلاحية</h1><p class="muted">هذا الحساب مو مضاف كمشرف. أضف الإيميل في جدول <code>admins</code> في Supabase.</p><button class="btn" id="out2">خروج</button></div></section>
+
+  <!-- app -->
+  <section class="hide" id="vApp">
+    <nav class="tabs" id="tabs">
+      <button class="tab on" data-t="over">نظرة عامة</button>
+      <button class="tab" data-t="daily">تحدي اليوم</button>
+      <button class="tab" data-t="boards">لوحات الصدارة</button>
+      <button class="tab" data-t="log">آخر المحاولات</button>
+      <button class="tab" data-t="bans">المحظورين</button>
+    </nav>
+
+    <div data-v="over">
+      <div class="kpis" id="kpis"></div>
+      <div class="card"><h2>آخر ١٤ يوم</h2><div class="bars" id="bars"></div><p class="muted">المحاولات المسجّلة يومياً (بتوقيت السعودية).</p></div>
+      <div class="card"><h2>حسب اللوحة</h2><div class="scroll"><table><thead><tr><th>اللوحة</th><th>محاولات</th><th>لاعبين</th><th>أفضل وقت</th></tr></thead><tbody id="byBoard"></tbody></table></div></div>
+      <div class="card"><h2>روابط</h2><div class="row">
+        <a class="btn" href="https://vercel.com/dashboard" target="_blank" rel="noopener">Vercel Analytics ↗</a>
+        <a class="btn" href="https://supabase.com/dashboard" target="_blank" rel="noopener">Supabase ↗</a>
+        <a class="btn" href="https://github.com/agobouri/Arcadee" target="_blank" rel="noopener">GitHub ↗</a>
+      </div></div>
+    </div>
+
+    <div data-v="daily" class="hide">
+      <div class="card"><h2>جدول التحدي (١٤ يوم)</h2>
+        <p class="muted">الاختيار التلقائي يتغير كل يوم الساعة ١٢ بالليل. تقدر تثبّت لعبة ومرحلة معيّنة لأي يوم.</p>
+        <div class="scroll"><table><thead><tr><th>اليوم</th><th>اللعبة والمرحلة</th><th>النوع</th><th></th></tr></thead><tbody id="sched"></tbody></table></div>
+      </div>
+      <div class="card hide" id="edCard"><h2 id="edTitle">تعديل</h2>
+        <div class="row"><select id="edGame"></select><select id="edStage"></select></div>
+        <div style="height:12px"></div>
+        <div class="row" style="flex-wrap:nowrap"><button class="btn y" id="edSave">حفظ</button><button class="btn" id="edAuto">رجّعه تلقائي</button><button class="btn" id="edCancel">إلغاء</button></div>
+      </div>
+    </div>
+
+    <div data-v="boards" class="hide">
+      <div class="card"><h2>لوحات الصدارة</h2>
+        <div class="row"><select id="boardSel"></select><button class="btn" id="boardLoad" style="flex:0 0 auto">تحديث</button></div>
+        <div style="height:12px"></div>
+        <div class="scroll"><table><thead><tr><th>#</th><th>الاسم</th><th>الوقت</th><th>آخر تحديث</th><th></th></tr></thead><tbody id="boardRows"></tbody></table></div>
+      </div>
+    </div>
+
+    <div data-v="log" class="hide">
+      <div class="card"><h2>آخر ١٠٠ محاولة</h2><p class="muted">كل وقت يتم تسجيله، حتى لو ما كان أفضل وقت للاعب.</p>
+        <div class="scroll"><table><thead><tr><th>الوقت</th><th>اللاعب</th><th>اللوحة</th><th>النتيجة</th><th></th></tr></thead><tbody id="logRows"></tbody></table></div></div>
+    </div>
+
+    <div data-v="bans" class="hide">
+      <div class="card"><h2>اللاعبين المحظورين</h2><p class="muted">المحظور ما يقدر يسجّل أي وقت جديد.</p>
+        <div class="scroll"><table><thead><tr><th>الاسم</th><th>السبب</th><th>التاريخ</th><th></th></tr></thead><tbody id="banRows"></tbody></table></div></div>
+    </div>
+  </section>
+</main>
+<div class="toast hide" id="toast"></div>
+
+<script>const SB_URL = "https://fmlopfgelgeldagrvwkl.supabase.co", SB_KEY = "sb_publishable_os2h7PUqg9PZlzPd4q5LuA_wVMuG66f";
+const GAMES = [
+  { id: "super-majed", ar: "سوبر ماجد", st: ["أزقة الرواشين", "نسيم البحر", "بساتين العجوة", "درب الورد", "سطوح الضباب", "أضواء العاصمة", "غروب الطين", "كورنيش الغروب", "شعلة المصانع", "بحر الرمال", "حرّاس الصخر"] },
+  { id: "tamr-man", ar: "بلّاع", st: ["مطاردة الطين", "متاهة النخيل", "دهاليز الرواشين", "متاهة الورد", "ممرات المرجان", "ضباب الجبال", "سهرة الكورنيش", "شوارع الأضواء", "أنابيب المصانع", "ممرات الصخر", "سراب الرمال"] },
+  { id: "midfaji", ar: "مدفعجي", st: ["فرقعة الضباب", "شرارة الشاطئ", "فرقعة النخيل", "ورد وبارود", "دويّ الصخور", "طراطيع الحارة", "ألعاب الكورنيش", "سماء الأبراج", "شرر المصانع", "عاصفة الرمل", "ليلة العيد"] },
+  { id: "king-alnadheem", ar: "كنج النظيم", st: ["طريق العاصمة", "الطريق الصحراوي", "عقبة الجبل", "كورنيش البحر"] },
+  { id: "jarbou", ar: "جربوع", st: ["الكثبان الذهبية", "منحدرات طويق", "الوادي", "حافة العالم"] },
+  { id: "scrap-war", ar: "حرب الخردة", st: ["مهمة القرية", "هجوم الغروب", "المعركة الأخيرة"] },
+  { id: "gird-altaif", ar: "قرد الطائف", st: [] },
+  { id: "karak-man", ar: "كرك مان", st: [] },
+  { id: "sayahid-rider", ar: "فارس الصياهد", st: [] }
+];
+const POOL = [];
+GAMES.filter((g) => g.st.length).forEach((g) => g.st.forEach((n, i) => POOL.push({ id: g.id, i, n })));
+const dayInfo = (off) => {
+  const r = new Date(Date.now() + 3 * 36e5 + off * 864e5), day = Math.floor(r.getTime() / 864e5);
+  return { key: r.toISOString().slice(0, 10), auto: POOL[(day * 17 % POOL.length + POOL.length) % POOL.length] };
+};
+const gName = (id) => (GAMES.find((g) => g.id === id) || { ar: id }).ar;
+const boardName = (b) => b.startsWith("daily_") ? "تحدي " + b.slice(6) : gName(b) + " (سباق)";
+const fmt = (ms) => {
+  ms = Math.max(0, Math.round(ms));
+  const m = Math.floor(ms / 6e4), s = Math.floor(ms / 1e3) % 60, c = Math.floor(ms / 10) % 100;
+  return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0") + "." + String(c).padStart(2, "0");
+};
+const dt = (s) => new Date(s).toLocaleString("ar-SA-u-nu-latn", { timeZone: "Asia/Riyadh", dateStyle: "short", timeStyle: "short" });
+const dayLabel = (k) => (/* @__PURE__ */ new Date(k + "T12:00:00Z")).toLocaleDateString("ar-SA-u-nu-latn", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" });
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const show = (id, on) => $(id).classList.toggle("hide", !on);
+function toast(t) {
+  const e = $("toast");
+  e.textContent = t;
+  e.classList.remove("hide");
+  clearTimeout(e._t);
+  e._t = setTimeout(() => e.classList.add("hide"), 2200);
+}
+const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+let me = null;
+async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) {
+    show("vLogin", 1);
+    show("vApp", 0);
+    show("vDenied", 0);
+    show("who", 0);
+    return;
+  }
+  me = session.user;
+  $("whoEmail").textContent = me.email;
+  show("who", 1);
+  show("vLogin", 0);
+  const { data: ok } = await sb.rpc("is_admin");
+  if (!ok) {
+    show("vDenied", 1);
+    show("vApp", 0);
+    return;
+  }
+  show("vDenied", 0);
+  show("vApp", 1);
+  openTab(location.hash.slice(1) || "over");
+}
+$("send").onclick = async () => {
+  const email = $("email").value.trim().toLowerCase();
+  if (!email) return;
+  $("send").disabled = true;
+  $("loginMsg").className = "msg";
+  $("loginMsg").textContent = "جاري الإرسال…";
+  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+  $("send").disabled = false;
+  if (error) {
+    $("loginMsg").className = "msg err";
+    $("loginMsg").textContent = "ما قدرنا نرسل الرمز. تأكد إن الإيميل مضاف كمستخدم في Supabase.";
+    return;
+  }
+  show("stepEmail", 0);
+  show("stepCode", 1);
+  $("loginMsg").className = "msg ok";
+  $("loginMsg").textContent = "أرسلنا الرمز لإيميلك.";
+  $("code").focus();
+};
+$("verify").onclick = async () => {
+  const email = $("email").value.trim().toLowerCase(), token = $("code").value.trim();
+  if (!token) return;
+  $("verify").disabled = true;
+  const { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
+  $("verify").disabled = false;
+  if (error) {
+    $("loginMsg").className = "msg err";
+    $("loginMsg").textContent = "الرمز غير صحيح أو انتهت صلاحيته.";
+    return;
+  }
+  $("loginMsg").textContent = "";
+  boot();
+};
+$("code").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") $("verify").click();
+});
+$("email").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") $("send").click();
+});
+$("back").onclick = () => {
+  show("stepEmail", 1);
+  show("stepCode", 0);
+  $("loginMsg").textContent = "";
+};
+$("out").onclick = $("out2").onclick = async () => {
+  await sb.auth.signOut();
+  location.hash = "";
+  boot();
+};
+const loaders = { over: loadOver, daily: loadDaily, boards: initBoards, log: loadLog, bans: loadBans };
+function openTab(t) {
+  if (!loaders[t]) t = "over";
+  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.dataset.t === t));
+  document.querySelectorAll("[data-v]").forEach((v) => v.classList.toggle("hide", v.dataset.v !== t));
+  history.replaceState(null, "", "#" + t);
+  loaders[t]();
+}
+$("tabs").onclick = (e) => {
+  const b = e.target.closest(".tab");
+  if (b) openTab(b.dataset.t);
+};
+async function loadOver() {
+  const { data: s, error } = await sb.rpc("admin_stats");
+  if (error) {
+    toast("خطأ في تحميل الأرقام");
+    return;
+  }
+  const k = [["لاعبين (الكل)", s.players], ["لاعبين آخر ٧ أيام", s.players_7d], ["محاولات (الكل)", s.attempts], ["محاولات اليوم", s.attempts_today], ["محظورين", s.banned]];
+  $("kpis").innerHTML = k.map(([a, b]) => `<div class="kpi"><small>${a}</small><b>${b || 0}</b></div>`).join("");
+  const days = s.by_day || [], mx = Math.max(1, ...days.map((d) => d.attempts));
+  $("bars").innerHTML = days.map((d) => `<div class="bar" title="${d.players} لاعب"><em>${d.attempts || ""}</em><i style="height:${Math.round(d.attempts / mx * 100)}%"></i><span>${d.day.slice(8)}</span></div>`).join("");
+  const bb = s.by_board || [];
+  $("byBoard").innerHTML = bb.length ? bb.map((b) => `<tr><td>${esc(boardName(b.board))}</td><td>${b.attempts}</td><td>${b.players}</td><td class="t">${fmt(b.best)}</td></tr>`).join("") : `<tr><td colspan="4" class="muted">ما فيه محاولات بعد.</td></tr>`;
+}
+let OVR = {}, edKey = null;
+async function loadDaily() {
+  const from = dayInfo(0).key, to = dayInfo(13).key;
+  const { data } = await sb.from("daily_overrides").select("day,game,stage").gte("day", from).lte("day", to);
+  OVR = {};
+  (data || []).forEach((r) => OVR[r.day] = r);
+  let h = "";
+  for (let o = 0; o < 14; o++) {
+    const d = dayInfo(o), ov = OVR[d.key];
+    const id = ov ? ov.game : d.auto.id, i = ov ? ov.stage : d.auto.i, g = GAMES.find((x) => x.id === id);
+    h += `<tr><td>${o === 0 ? "<b>اليوم</b> · " : ""}${dayLabel(d.key)}</td><td>${esc(gName(id))} · المرحلة ${i + 1}${g && g.st[i] ? " · " + esc(g.st[i]) : ""}</td><td>${ov ? '<span class="pill man">مثبّت</span>' : '<span class="pill auto">تلقائي</span>'}</td><td><button class="btn sm" data-k="${d.key}">تعديل</button></td></tr>`;
+  }
+  $("sched").innerHTML = h;
+  show("edCard", 0);
+}
+$("sched").onclick = (e) => {
+  const b = e.target.closest("button[data-k]");
+  if (!b) return;
+  edKey = b.dataset.k;
+  const o = [...Array(14).keys()].map(dayInfo).find((d) => d.key === edKey), ov = OVR[edKey];
+  $("edTitle").textContent = "تعديل " + dayLabel(edKey);
+  $("edGame").innerHTML = GAMES.filter((g) => g.st.length).map((g) => `<option value="${g.id}">${esc(g.ar)}</option>`).join("");
+  $("edGame").value = ov ? ov.game : o.auto.id;
+  fillStages(ov ? ov.stage : o.auto.i);
+  show("edCard", 1);
+  $("edCard").scrollIntoView({ behavior: "smooth", block: "center" });
+};
+function fillStages(sel) {
+  const g = GAMES.find((x) => x.id === $("edGame").value);
+  $("edStage").innerHTML = g.st.map((n, i) => `<option value="${i}">المرحلة ${i + 1} · ${esc(n)}</option>`).join("");
+  $("edStage").value = String(Math.min(sel || 0, g.st.length - 1));
+}
+$("edGame").onchange = () => fillStages(0);
+$("edCancel").onclick = () => show("edCard", 0);
+$("edSave").onclick = async () => {
+  const { error } = await sb.from("daily_overrides").upsert({ day: edKey, game: $("edGame").value, stage: +$("edStage").value, updated_at: (/* @__PURE__ */ new Date()).toISOString() });
+  if (error) {
+    toast("ما انحفظ: " + error.message);
+    return;
+  }
+  toast("تم الحفظ ✓");
+  loadDaily();
+};
+$("edAuto").onclick = async () => {
+  const { error } = await sb.from("daily_overrides").delete().eq("day", edKey);
+  if (error) {
+    toast("خطأ");
+    return;
+  }
+  toast("رجع تلقائي ✓");
+  loadDaily();
+};
+function initBoards() {
+  const opts = [];
+  for (let o = 0; o > -14; o--) {
+    const d = dayInfo(o);
+    opts.push([`daily_${d.key}`, (o === 0 ? "تحدي اليوم · " : "تحدي ") + d.key]);
+  }
+  GAMES.filter((g) => g.st.length).forEach((g) => opts.push([g.id, g.ar + " (سباق كامل)"]));
+  const cur = $("boardSel").value;
+  $("boardSel").innerHTML = opts.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join("");
+  if (cur) $("boardSel").value = cur;
+  loadBoard();
+}
+$("boardSel").onchange = loadBoard;
+$("boardLoad").onclick = loadBoard;
+async function loadBoard() {
+  const b = $("boardSel").value;
+  const { data, error } = await sb.from("best_times").select("player,name,ms,updated_at").eq("board", b).order("ms", { ascending: true }).limit(200);
+  if (error) {
+    toast("خطأ");
+    return;
+  }
+  $("boardRows").innerHTML = (data || []).length ? data.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.name)}</td><td class="t">${fmt(r.ms)}</td><td class="muted">${dt(r.updated_at)}</td><td style="white-space:nowrap"><button class="btn sm" data-a="del" data-p="${r.player}">حذف</button> <button class="btn sm p" data-a="ban" data-p="${r.player}" data-n="${esc(r.name)}">حظر</button></td></tr>`).join("") : `<tr><td colspan="5" class="muted">ما فيه أوقات بهذي اللوحة.</td></tr>`;
+}
+$("boardRows").onclick = async (e) => {
+  const b = e.target.closest("button[data-a]");
+  if (!b) return;
+  const board = $("boardSel").value, p = b.dataset.p;
+  if (b.dataset.a === "del") {
+    if (!confirm("تحذف هذا الوقت من اللوحة؟")) return;
+    const { error } = await sb.from("best_times").delete().eq("board", board).eq("player", p);
+    toast(error ? "خطأ" : "انحذف ✓");
+    loadBoard();
+  }
+  if (b.dataset.a === "ban") banPlayer(p, b.dataset.n, loadBoard);
+};
+async function banPlayer(p, name, after) {
+  const reason = prompt("سبب الحظر (اختياري):", "وقت غير منطقي");
+  if (reason === null) return;
+  const { error } = await sb.from("banned_players").upsert({ player: p, name, reason });
+  if (error) {
+    toast("خطأ: " + error.message);
+    return;
+  }
+  if (confirm("تحذف كل أوقاته من كل اللوحات بعد؟")) await sb.from("best_times").delete().eq("player", p);
+  toast("انحظر ✓");
+  after && after();
+}
+async function loadLog() {
+  const { data, error } = await sb.from("score_log").select("id,board,player,name,ms,created_at").order("created_at", { ascending: false }).limit(100);
+  if (error) {
+    toast("خطأ");
+    return;
+  }
+  $("logRows").innerHTML = (data || []).length ? data.map((r) => `<tr><td class="muted">${dt(r.created_at)}</td><td>${esc(r.name)}</td><td>${esc(boardName(r.board))}</td><td class="t">${fmt(r.ms)}</td><td><button class="btn sm p" data-p="${r.player}" data-n="${esc(r.name)}">حظر</button></td></tr>`).join("") : `<tr><td colspan="5" class="muted">ما فيه محاولات بعد.</td></tr>`;
+}
+$("logRows").onclick = (e) => {
+  const b = e.target.closest("button[data-p]");
+  if (b) banPlayer(b.dataset.p, b.dataset.n, loadLog);
+};
+async function loadBans() {
+  const { data, error } = await sb.from("banned_players").select("player,name,reason,created_at").order("created_at", { ascending: false });
+  if (error) {
+    toast("خطأ");
+    return;
+  }
+  $("banRows").innerHTML = (data || []).length ? data.map((r) => `<tr><td>${esc(r.name || "—")}</td><td class="muted">${esc(r.reason || "")}</td><td class="muted">${dt(r.created_at)}</td><td><button class="btn sm" data-p="${r.player}">إلغاء الحظر</button></td></tr>`).join("") : `<tr><td colspan="4" class="muted">ما فيه أحد محظور.</td></tr>`;
+}
+$("banRows").onclick = async (e) => {
+  const b = e.target.closest("button[data-p]");
+  if (!b) return;
+  const { error } = await sb.from("banned_players").delete().eq("player", b.dataset.p);
+  toast(error ? "خطأ" : "انلغى الحظر ✓");
+  loadBans();
+};
+sb.auth.onAuthStateChange((ev) => {
+  if (ev === "SIGNED_OUT") boot();
+});
+boot();
+</script>
+</body>
+</html>

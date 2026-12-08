@@ -326,7 +326,11 @@ footer .wrap{display:flex;gap:18px;align-items:center;justify-content:space-betw
     return { vb: `0 0 ${w} ${h}`, inner: r };
   }, today2 = function() {
     const r = new Date(Date.now() + 3 * 36e5), day = Math.floor(r.getTime() / 864e5), key = r.toISOString().slice(0, 10);
-    const pick = DAILY_POOL[(day * 17 % DAILY_POOL.length + DAILY_POOL.length) % DAILY_POOL.length];
+    let pick = DAILY_POOL[(day * 17 % DAILY_POOL.length + DAILY_POOL.length) % DAILY_POOL.length];
+    if (DOVR && DOVR.day === key) {
+      const o = DAILY_POOL.find((x) => x.id === DOVR.game && x.i === DOVR.stage);
+      if (o) pick = o;
+    }
     return { key, board: "daily_" + key, pick, game: GAMES.find((g) => g.id === pick.id), endsIn: 864e5 - r.getTime() % 864e5 };
   }, renderDaily2 = function() {
     const S = STR[lang], d = today2();
@@ -1240,15 +1244,25 @@ footer .wrap{display:flex;gap:18px;align-items:center;justify-content:space-betw
     add3("scrap-war", ["مهمة القرية", "هجوم الغروب", "المعركة الأخيرة"]);
     return P;
   })();
-  let dRows = null;
+  let dRows = null, DOVR = null;
   const fmtMs = (ms) => {
     ms = Math.max(0, Math.round(ms));
     const m = Math.floor(ms / 6e4), s = Math.floor(ms / 1e3) % 60, c2 = Math.floor(ms / 10) % 100;
     return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0") + "." + String(c2).padStart(2, "0");
   };
   async function loadDaily() {
+    const k0 = today2().key, before = today2().pick;
     try {
-      dRows = window.ARC_LB ? await window.ARC_LB.top(today2().board) : false;
+      if (window.ARC_LB && window.ARC_LB.on) {
+        const o = await window.ARC_LB.override(k0);
+        DOVR = o ? Object.assign({ day: k0 }, o) : null;
+      }
+    } catch (e) {
+    }
+    const d = today2();
+    if (d.pick !== before && location.hash === "#daily") route2();
+    try {
+      dRows = window.ARC_LB ? await window.ARC_LB.top(d.board) : false;
     } catch (e) {
       dRows = false;
     }
@@ -1401,7 +1415,13 @@ const SB_URL = "https://fmlopfgelgeldagrvwkl.supabase.co", SB_KEY = "sb_publisha
     const r = await fetch(SB_URL + "/rest/v1/rpc/submit_score", { method: "POST", headers: H, body: JSON.stringify({ p_board: board(game), p_player: pid, p_name: String(name).slice(0, 12), p_ms: Math.round(ms) }) });
     return r.ok;
   }
-  window.ARC_LB = { top, put, on };
+  async function override(day) {
+    const r = await fetch(SB_URL + "/rest/v1/daily_overrides?select=game,stage&day=eq." + day, { headers: H });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j[0] || null;
+  }
+  window.ARC_LB = { top, put, on, override };
   addEventListener("message", async (e) => {
     if (e.origin !== location.origin || !e.data || !e.source) return;
     const d = e.data, src = e.source;
