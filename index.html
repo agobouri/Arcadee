@@ -447,6 +447,7 @@ footer .wrap{display:flex;gap:18px;align-items:center;justify-content:space-betw
       src = g.src + "?daily=" + d.key + "&stage=" + d.pick.i;
       fid = "daily:" + d.key;
     }
+    if (g && window.ARC_LB && frame.dataset.id !== fid) window.ARC_LB.track("play", g.id);
     if (g) {
       try {
         localStorage.setItem("sm_lang", lang);
@@ -1421,7 +1422,16 @@ const SB_URL = "https://fmlopfgelgeldagrvwkl.supabase.co", SB_KEY = "sb_publisha
     const j = await r.json();
     return j[0] || null;
   }
-  window.ARC_LB = { top, put, on, override };
+  function track(kind, game) {
+    if (!on) return;
+    try {
+      fetch(SB_URL + "/rest/v1/rpc/log_event", { method: "POST", headers: H, keepalive: true, body: JSON.stringify({ p_kind: kind, p_game: game || null, p_player: pid }) }).catch(() => {
+      });
+    } catch (e) {
+    }
+  }
+  window.ARC_LB = { top, put, on, override, track };
+  track("visit");
   addEventListener("message", async (e) => {
     if (e.origin !== location.origin || !e.data || !e.source) return;
     const d = e.data, src = e.source;

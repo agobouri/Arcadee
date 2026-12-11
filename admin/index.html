@@ -95,7 +95,8 @@ code{background:var(--lav);padding:1px 6px;border-radius:6px;direction:ltr;displ
 
     <div data-v="over">
       <div class="kpis" id="kpis"></div>
-      <div class="card"><h2>آخر ١٤ يوم</h2><div class="bars" id="bars"></div><p class="muted">المحاولات المسجّلة يومياً (بتوقيت السعودية).</p></div>
+      <div class="card"><h2>آخر ١٤ يوم</h2><div class="bars" id="bars"></div><p class="muted">الزوار يومياً (بتوقيت السعودية). المرور على العمود يوضّح الألعاب والمحاولات.</p></div>
+      <div class="card"><h2>الألعاب الأكثر لعباً (٧ أيام)</h2><div class="scroll"><table><thead><tr><th>اللعبة</th><th>مرات الفتح</th><th>زوار</th></tr></thead><tbody id="topGames"></tbody></table></div></div>
       <div class="card"><h2>حسب اللوحة</h2><div class="scroll"><table><thead><tr><th>اللوحة</th><th>محاولات</th><th>لاعبين</th><th>أفضل وقت</th></tr></thead><tbody id="byBoard"></tbody></table></div></div>
       <div class="card"><h2>روابط</h2><div class="row">
         <a class="btn" href="https://vercel.com/dashboard" target="_blank" rel="noopener">Vercel Analytics ↗</a>
@@ -266,10 +267,12 @@ async function loadOver() {
     toast("خطأ في تحميل الأرقام");
     return;
   }
-  const k = [["لاعبين (الكل)", s.players], ["لاعبين آخر ٧ أيام", s.players_7d], ["محاولات (الكل)", s.attempts], ["محاولات اليوم", s.attempts_today], ["محظورين", s.banned]];
+  const k = [["زوار اليوم", s.visitors_today], ["زوار آخر ٧ أيام", s.visitors_7d], ["زوار (الكل)", s.visitors_all], ["ألعاب انفتحت اليوم", s.plays_today], ["محاولات مسجّلة اليوم", s.attempts_today], ["لاعبين بالصدارة", s.players]];
   $("kpis").innerHTML = k.map(([a, b]) => `<div class="kpi"><small>${a}</small><b>${b || 0}</b></div>`).join("");
-  const days = s.by_day || [], mx = Math.max(1, ...days.map((d) => d.attempts));
-  $("bars").innerHTML = days.map((d) => `<div class="bar" title="${d.players} لاعب"><em>${d.attempts || ""}</em><i style="height:${Math.round(d.attempts / mx * 100)}%"></i><span>${d.day.slice(8)}</span></div>`).join("");
+  const days = s.by_day || [], mx = Math.max(1, ...days.map((d) => d.visitors));
+  $("bars").innerHTML = days.map((d) => `<div class="bar" title="${d.plays} لعبة · ${d.attempts} محاولة"><em>${d.visitors || ""}</em><i style="height:${Math.round(d.visitors / mx * 100)}%"></i><span>${d.day.slice(8)}</span></div>`).join("");
+  const tg = s.top_games || [];
+  $("topGames").innerHTML = tg.length ? tg.map((g) => `<tr><td>${esc(gName(g.game))}</td><td>${g.plays}</td><td>${g.players}</td></tr>`).join("") : `<tr><td colspan="3" class="muted">ما انفتحت ألعاب بعد.</td></tr>`;
   const bb = s.by_board || [];
   $("byBoard").innerHTML = bb.length ? bb.map((b) => `<tr><td>${esc(boardName(b.board))}</td><td>${b.attempts}</td><td>${b.players}</td><td class="t">${fmt(b.best)}</td></tr>`).join("") : `<tr><td colspan="4" class="muted">ما فيه محاولات بعد.</td></tr>`;
 }
